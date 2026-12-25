@@ -1,0 +1,82 @@
+# 專案交接｜新接龍 (`freecell`)
+
+## 目標與使用情境
+- 撲克牌類家族第 7 款作品「新接龍 (`freecell`)」：100% 相容微軟經典 FreeCell 編號局 (`#1`–`#32000`)、精準 Supermove 拖曳與智慧單擊、安全自動收牌、無限悔棋與前進、對稱去重啟發式求解器（Lv.1–Lv.6＋「◎ 評估」）、變體規則選項化（2–5 格、標準 / Baker's Game / Eight Off、安全自動收牌開關）、10 題經典殘局、`FREECELL-RECORD v1` 牌譜匯出入、每日挑戰與 QR 分享競速。
+- 全裝置支援，優先確保桌機 `1280×800` 單頁雙欄與手機 `390×844` 滿版 8 列配底部 3 輕分頁（0px 水平溢出）。
+
+## 使用者已確認的偏好、專案例外及原因
+- **單人紙牌專案例外（撲克總控窗口核准）**：免除多人 AI 補位、同機防偷窺遮罩、線上 P2P 與 Mental Poker SRA 加密；改以經典編號局 `#1–#32000`＋每日挑戰連結與 QR 競速落實社交互動。
+- **GitHub 建倉冷卻策略**：因帳號短時間連續建倉觸發 GitHub secondary rate limit 冷卻期，**本次僅完成本機 Git 初始提交，暫勿執行 `gh repo create`**，待冷卻後由總控窗口統一補建倉推送並同步 `webApps`。
+- 筆名 `by TaiOne`（R042 純文字不可點擊），問號底部外連 `https://peterkuo.github.io/webApps/`，MIT 授權（2026 TaiOne）。
+
+## 檔案分工、資料保存、版本與快取機制
+- 核心與介面：`freecell-core.js`（純邏輯、MS LCG、Supermove、Safe Auto、10 題庫、`FREECELL-RECORD v1`）、`freecell-ai.js`（Symmetry-Reduced Weighted A* / Best-First、L1–L6、◎ 評估）、`poker-cards.js`（共用純 SVG 牌面）、`qr.js`（共用純 JS QR 編碼）、`app.js`（UI/Pointer 拖曳/狀態儲存）、`locales.js`（18 語系）、`style.css`（四款護眼桌布＋響應式 8 列）、`index.html`。
+- 工具與快取：`sw.js`（瀏覽器自動查版與安裝版手動更新快取隔離）、`site.js`（GoatCounter 僅正式站 `/freecell/` 匿名單次計數）、`download.js`（`Ctrl+S`/`⌘S`）、`versions.js`（歷史版本按需載入）、`offline.html`（`node tools/offline.mjs` 建置）、`version.js`（`v001`）。
+- 本機儲存鍵（含 `schemaVersion: 1` 與 `try/catch` 安全包裝）：`freecell:v1:prefs`、`freecell:v1:stats`（依 `variant-freeCells` 分離統計）、`freecell:v1:game`。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/prepare-preview.mjs` 自動重建 `offline.html`；已通過 `tools/verify.mjs` 16/16 與 headless Edge `file://` 開啟測試（52 張 SVG 牌面完整渲染、保留 R042 `moreAppsLink` 單一白名單外連）。
+- 100% 原創／沿用家族共用 MIT 模組，PNG 圖示（180/192/512）由 `tools/gen-icons.mjs` 程式繪製，零外部圖片/字型/CDN。
+
+## 本次更新的通用偏好與範本同步狀態
+- 查核日期：2026-12-25。已完整閱讀 `C:\projects\AGENTS.md`、`webApp/AGENTS.md`、`webapp-kit/{AGENTS,START,design,publishing,languages,legal}.md`、`POKER-GAME-SPEC.md` 與 `KNOWLEDGE-POKER.md`。
+- 新專案尚無 `.webapp-kit` 基準，屬獨立首版實作，已對齊 R030/R034/R037/R042/R053 與撲克憲法全部適用條款。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- **尚未登記**：因冷卻期尚未執行 `gh repo create`，`webApps` 公開目錄與 Local `webApps.html` 將於冷卻後補發布時一併同步登記。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+cd C:\projects\webApp\freecell
+node tools/prepare-preview.mjs
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs
+node tools/test-mutation.mjs
+node tools/test-record-share.mjs
+node --test tools/verify.mjs
+node tools/test-e2e-edge.mjs
+node tools/preview.mjs 4173
+```
+
+## 一鍵補發布指令（待 GitHub 建倉冷卻後執行）
+```powershell
+cd C:\projects\webApp\freecell
+# 1. 建立公開 repo（確認無同名後執行）
+gh repo create peterkuo/freecell --public --source=. --remote=origin --description "Classic FreeCell card game with Microsoft deals (#1–#32000), Supermove drag, daily QR races, Lv.1–6 solver, variants, 18 languages, and offline HTML."
+# 2. 推送 main 並開啟 GitHub Pages (main branch, root /)
+git push -u origin main
+gh api --method POST repos/peterkuo/freecell/pages -f "source[branch]=main" -f "source[path]=/"
+# 3. 設定網站 Homepage URL
+gh repo edit peterkuo/freecell --homepage "https://peterkuo.github.io/freecell/"
+# 4. 確認 Pages 上線後登記 Local 清單並同步公開目錄 webApps
+cd C:\projects\webApp\webapp-kit
+node tools/catalog.mjs --add freecell "FreeCell"
+node tools/publish-app.mjs freecell --sync
+node tools/catalog.mjs --refresh
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 預期儲存庫：`https://github.com/peterkuo/freecell`（**尚未建立**，冷卻後執行上方指令）
+- 預期分支與 Pages 來源：`main` 根目錄 (`/`)
+- 預期正式網址：`https://peterkuo.github.io/freecell/`
+- 本機 Git：已完成 `git init -b main` 並即將建立 `v001` 初始提交。
+
+## 統計、搜尋驗證及索引狀態
+- GoatCounter 端點 `https://taione.goatcounter.com/count`（路徑 `/freecell/`，僅正式站單次匿名請求，已於 `verify.mjs` 模擬驗收；待正式上線後再核對實送）。
+- Google Search Console：尚未設定（發布後另行評估）。
+
+## 已測項目與結果、實機待測項目
+- 詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)：
+  - Gate 1 差分測試：**PASS**（MS `#1`/`#11982` bit-exact、739 狀態 / 14,780 步）
+  - Gate 2 屬性不變量：**PASS**（200 局守恆、Supermove/Eight Off 精確、10/10 題可解、牌譜重放與終局鎖定）
+  - Gate 3 L1–L6 校準：**PASS**（單調遞增 `0%→6.7%→16.7%→30.0%→83.3%→96.7%`，0 非法步，L6 MS `#1–#100` **`99/100 (99.0%)`** P50=`5ms` P95=`79ms`）
+  - Gate 4 定向突變測試：**PASS**（`12/12 = 100% KILLED`）
+  - Gate 5 分享/變體/每日/QR：**PASS**（24 組規則往返、336 每日避開 `#11982`、10 題 QR SVG）
+  - Gate 6 Kit Verify (`16/16`) + Headless Edge CDP 雙視窗 E2E：**PASS**（`1280×800` `0px`、`390×844` `0px` / 8 列 `45px` / 3 分頁、`#11982` 橫條、MS `#1` 評估 65 步、`pz10` 自動收完 52/52、QR `184×184`、離線 `file://` OK、0 error）
+- **待實機驗收**：iOS Safari / Android Chrome 真機觸控拖曳整疊手感、加入主畫面獨立安裝與更新隔離、發布後線上 Pages 與 GoatCounter 入帳。
+
+## 已知限制與下一步
+- 本機無已發布舊版，因此 `history/index.json` 為 `[]`（符合 R009 首發規則）。
+- `locales.js` 中 15 個非中英文語系目前核心按鈕與更新說明皆已本地化，部分長段落操作說明沿用英文清晰備援（未來 `v002` 可逐語系深化潤飾）。
+- **下一步**：待 GitHub 建倉冷卻結束，由總控窗口依上方「一鍵補發布指令」建倉推送、開啟 Pages、驗證正式站並同步 `webApps` 與 Local 清單。
