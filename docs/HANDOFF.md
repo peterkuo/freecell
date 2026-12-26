@@ -93,6 +93,20 @@ node tools/catalog.mjs --refresh
 - **專案例外備註**：新接龍屬核准之全明牌單人紙牌，略過 P2P 多人與 `sanitizeStateForPlayer`；`docs/REVIEW.md` 維持未追蹤不提交。
 - `[KNOWN_BUGS_CANDIDATE]` [自動收牌與牌譜重放不一致] 啟用 `safeAuto` 時若一鍵 Auto Complete 逐張以 `forceNoAuto: true` 寫入移動 token，匯出牌譜或重整頁面以預設 `safeAuto` 重放會在第一步自動吸走後牌並於後續 token 報 `illegal-move` -> 應在動畫結束後僅提交單一原子觸發 token（中途取消或 Undo 還原 `baseState`），並以無頭壓測覆蓋 `safeAuto: true` 收官牌譜往返。
 
+## v002 REVIEW.md Top 3 與關鍵 Bug 修繕（2026-12-26）
+- **新版號**：`v002`（`version.js` 已升級並重建 `offline.html`）
+- **修繕項目**：
+  1. **Top 1（解除頂欄誤導＋防誤觸 R099）**：將 `#levelSelect` 從 `.topbar` 移入 `#paneSide .panel-eval`（標示為「軍師深度」）；牌局進行中點擊「↺ 新一局」（`#tableNewBtn`）需於 3.5 秒內再次點擊確認，並顯示按鈕變色與 Top-Layer Toast 提醒，避免誤毀進度。
+  2. **Top 2（消滅重複控制項＋手機單手 44px 熱區 R100）**：牌桌下方 `.table-bottom-bar` 統一為全場唯一 `↶ 悔棋` / `↷ 前進` / `提示` / `☰ 模式` / `↺ 新一局` 操作列（手機 `min-height: 44px`，0px 水平溢出），移除右欄重複 `Undo`/`New`；`#autoCompleteBtn` 獨立置於上方並移除 `✨` emoji；`Move Record` 標題列精簡為僅保留 `存 / 讀牌譜`（手機 `.mini-btn` 拉至 `44px`），`今日挑戰` / `重玩同局` / `題庫` 同步整合進 `☰ 模式` 快捷區；點擊 `#tableHintBtn` 後亦會即時顯示 `#mobileEvalBar`。
+  3. **Top 3（清理 `#modeDialog`＋過關戰績分享）**：移除 `#modeDialog` 重複外觀區（統一收歸 `？` 對話框），明確區分「套用規則開新隨機局」、「指定編號局（含 `#11982` 一鍵直開）」與「套用所選規則開今日挑戰」；過關後分享連結附帶 `&target=moves.sec` 與步數／時間挑戰文案，對手開啟深連結可於牌桌頂部看到挑戰目標橫條；殘局分享連結不再附帶無效 `&r=`；點擊 `Cap` 顯示整疊上限白話公式說明。
+  4. **細節 Bug 修復**：修正 `app.js` 拖放命中目標失敗後重複觸發座標備援 `explainIllegalMove()`；修正 `freecell-core.js` `findBestSmartMove()` 在 `safeAuto: false` 時優先移往合法牌堆而非強制送往集牌區；移除 `style.css` 未使用的 `.is-selected` 死碼；同步補齊 `locales.js` 18 語系鍵值。
+- **驗收結果**：
+  - `node --test tools/verify.mjs`：**16/16 PASS**
+  - `test-differential.mjs` / `test-properties.mjs` / `test-mutation.mjs` (12/12) / `test-record-share.mjs` / `state-test.mjs` (1000 games, 0 errors)：**全過**
+  - `stability-lint.mjs freecell`：**0 error(s), 0 warn(s)**
+  - `test-e2e-edge.mjs`：**PASS**（`desktop(1280x800)=0px`、`mobile(390x844)=0px`、`8cols=45px`、`auto-complete=52/52`、`offline-file=OK`、`errors=0`）
+  - `stability-smoke.mjs freecell`：**5/5 gates PASS**
+
 ## 已知限制與下一步
 - 本機無已發布舊版，因此 `history/index.json` 為 `[]`（符合 R009 首發規則）。
 - `locales.js` 中 15 個非中英文語系目前核心按鈕與更新說明皆已本地化，部分長段落操作說明沿用英文清晰備援（未來 `v002` 可逐語系深化潤飾）。

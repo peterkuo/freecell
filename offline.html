@@ -224,8 +224,24 @@ button, select, input, textarea { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 .hud-pill small { color: var(--felt-muted); font-size: 0.68rem; margin-right: 2px; }
+.cap-pill {
+  cursor: pointer;
+  color: inherit;
+}
 .cap-pill strong { color: #f0d076; }
 html[data-felt="linen"] .cap-pill strong { color: #38574a; }
+
+.target-banner {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--felt-chip);
+  border: 1px solid #e6c263;
+  color: var(--felt-ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+  flex-shrink: 0;
+}
 
 .status-banner {
   padding: 5px 10px;
@@ -370,10 +386,6 @@ html[data-felt="linen"] .cascade-col {
 }
 .ccard:active { cursor: grabbing; }
 .ccard.is-dragging, .kcard-btn.is-dragging { opacity: 0.28; }
-.ccard.is-selected .pcard-svg, .kcard-btn.is-selected .pcard-svg {
-  transform: translateY(-2px);
-  filter: drop-shadow(0 0 6px rgba(240, 201, 105, 0.95));
-}
 
 .kcard-btn {
   padding: 0;
@@ -401,18 +413,21 @@ html[data-felt="linen"] .cascade-col {
   pointer-events: none;
 }
 
-/* Bottom Felt Quick Controls */
-.table-bottom-bar {
+/* Auto-Complete Banner & Unified Bottom Felt Controls */
+.auto-complete-row {
   display: flex;
-  align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+.table-bottom-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
   flex-shrink: 0;
-  flex-wrap: nowrap;
 }
 .felt-btn {
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 8px;
   border-radius: 10px;
   border: 1px solid var(--felt-border);
   background: rgba(251, 249, 244, 0.94);
@@ -421,10 +436,18 @@ html[data-felt="linen"] .cascade-col {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   min-width: 0;
 }
 .felt-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.felt-btn.is-armed {
+  background: #b83227;
+  color: #fff6f4;
+  border-color: #f3b5ae;
+}
 .felt-btn.auto-btn {
+  width: min(260px, 100%);
   background: #f0c969;
   color: #232018;
   border-color: #fff2c2;
@@ -473,7 +496,7 @@ html[data-felt="linen"] .cascade-col {
 }
 .side-toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
   flex-shrink: 0;
 }
@@ -563,12 +586,12 @@ html[data-felt="linen"] .cascade-col {
 .card-head h2 { margin: 0; font-size: 0.86rem; font-weight: 700; }
 .head-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 .mini-btn {
-  min-height: 28px;
-  padding: 0 8px;
+  min-height: 32px;
+  padding: 0 10px;
   border-radius: 7px;
   border: 1px solid var(--line);
   background: var(--bg);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -632,7 +655,27 @@ html[data-felt="linen"] .cascade-col {
   color: var(--muted);
 }
 .status-pill.on { background: #d8ebe0; color: #1f4d35; }
-.eval-solver-row { margin-bottom: 8px; font-size: 0.78rem; color: var(--muted); }
+.eval-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.eval-depth-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.eval-depth-row .level-select {
+  height: 32px;
+  min-width: 72px;
+  font-size: 0.8rem;
+}
+.eval-solver-row { margin-bottom: 0; font-size: 0.78rem; color: var(--muted); }
 .eval-body { font-size: 0.8rem; display: flex; flex-direction: column; gap: 7px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary {
@@ -772,6 +815,7 @@ html[data-felt="linen"] .cascade-col {
 .field-check { display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; }
 .switch-row { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; cursor: pointer; }
 .safe-auto-row { margin-top: 8px; }
+.quick-mode-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .deal-jump-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .text-input { height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0 10px; min-width: 0; flex: 1 1 120px; }
 .hint-note { margin: 0; font-size: 0.78rem; color: var(--muted); }
@@ -851,12 +895,12 @@ html[data-felt="linen"] .cascade-col {
 
 /* Mobile <= 959px: Full-Viewport 8-Col FreeCell + 3 Lightweight Tabs (0px horizontal overflow) */
 @media (max-width: 959px) {
-  .topbar { flex-wrap: wrap; padding: 4px 8px 6px; gap: 5px; }
-  .brand-row { width: 100%; justify-content: flex-start; gap: 6px; }
+  .topbar { flex-wrap: wrap; padding: 4px 8px 6px; gap: 4px 6px; }
+  .brand-row { flex: 1 1 auto; justify-content: flex-start; gap: 6px; }
   .app-title { font-size: 1rem; }
-  .top-controls { width: 100%; justify-content: space-between; }
-  .level-select { flex: 0 0 auto; min-width: 70px; }
-  .lang-select { flex: 1 1 auto; min-width: 7.4rem; white-space: nowrap; }
+  .top-controls { flex: 0 0 auto; justify-content: flex-end; gap: 5px; }
+  .lang-select { min-width: 6.4rem; max-width: 9rem; height: 40px; white-space: nowrap; }
+  .icon-btn { width: 40px; height: 40px; min-width: 40px; }
 
   .workspace { grid-template-columns: minmax(0, 1fr); padding: 4px 4px 6px; gap: 0; }
   .pane-side { display: none; }
@@ -888,10 +932,13 @@ html[data-felt="linen"] .cascade-col {
   .cascade-col { border-radius: 5px; min-height: 70px; }
   .hud-group { gap: 3px; }
   .hud-pill { padding: 1px 5px; font-size: 0.68rem; }
-  .felt-btn { min-height: 38px; padding: 0 9px; font-size: 0.78rem; }
+  .table-bottom-bar { gap: 4px; }
+  .felt-btn { min-height: 44px; padding: 0 4px; font-size: 0.74rem; }
+  .mini-btn { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 0.8rem; }
   .rules-grid, .puzzle-list { grid-template-columns: minmax(0, 1fr); }
-  .side-toolbar { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); }
-  .tool-btn { font-size: 0.72rem; padding: 0 4px; }
+  .quick-mode-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .side-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tool-btn { min-height: 44px; font-size: 0.74rem; padding: 0 4px; }
   .app-toast { inset: auto auto 56px 50%; }
 }
 
@@ -907,10 +954,9 @@ html[data-felt="linen"] .cascade-col {
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">FreeCell</h1>
         <span id="modeBadge" class="mode-badge">Deal #1</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
-        <select id="levelSelect" class="ctrl-select level-select" aria-label="Solver Level"></select>
         <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -932,10 +978,13 @@ html[data-felt="linen"] .cascade-col {
             <span id="ruleTag" class="rule-tag">Standard · 4C · SafeAuto</span>
             <div class="hud-group" dir="ltr">
               <span class="hud-pill"><small data-text="movesLabel">Moves</small> <strong id="hudMoves">0</strong></span>
-              <span class="hud-pill cap-pill"><small data-text="capacityLabel">Cap</small> <strong id="hudCap">5</strong></span>
+              <button id="capPill" type="button" class="hud-pill cap-pill" aria-label="Supermove capacity"><small data-text="capacityLabel">Cap</small> <strong id="hudCap">5</strong></button>
               <span class="hud-pill"><small data-text="timeLabel">Time</small> <strong id="hudTime">0:00</strong></span>
             </div>
           </div>
+
+          <!-- Optional Challenge Target Strip (shared victory race) -->
+          <div id="targetBanner" class="target-banner" hidden role="status"></div>
 
           <!-- Optional Unsolvable / Deadlock Status Strip -->
           <div id="statusBanner" class="status-banner" hidden role="status"></div>
@@ -972,11 +1021,17 @@ html[data-felt="linen"] .cascade-col {
             <div id="col7" class="cascade-col" data-col="7"></div>
           </div>
 
-          <!-- Table Quick Action Dock -->
+          <!-- Auto Complete Banner Button (only shown when board is trivially solvable) -->
+          <div id="autoCompleteRow" class="auto-complete-row" hidden>
+            <button id="autoCompleteBtn" type="button" class="felt-btn auto-btn" data-text="autoComplete" hidden>Auto Complete</button>
+          </div>
+
+          <!-- Unified Table Action Dock (single source of Undo/Forward/Hint/Mode/New) -->
           <div class="table-bottom-bar">
-            <button id="tableUndoBtn" type="button" class="felt-btn" data-text="undo">↶ Undo</button>
+            <button id="undoBtn" type="button" class="felt-btn" data-text="undo">↶ Undo</button>
+            <button id="redoBtn" type="button" class="felt-btn" data-text="forward">↷ Forward</button>
             <button id="tableHintBtn" type="button" class="felt-btn" data-text="evalHintBtn">Hint</button>
-            <button id="autoCompleteBtn" type="button" class="felt-btn auto-btn" data-text="autoComplete" hidden>✨ Auto Complete</button>
+            <button id="tableModeBtn" type="button" class="felt-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
             <button id="tableNewBtn" type="button" class="felt-btn" data-text="newRound">↺ New</button>
           </div>
 
@@ -998,17 +1053,13 @@ html[data-felt="linen"] .cascade-col {
         </div>
       </section>
 
-      <!-- Right Column: Toolbar, Stats, Record / Eval Tabs -->
+      <!-- Right Column: Assistant Toolbar, Stats, Record / Eval Tabs -->
       <aside id="paneSide" class="pane-side" data-side-tab="record">
-        <!-- Primary Game Toolbar -->
+        <!-- Assistant & Mode Shortcuts (no duplicate Undo/New) -->
         <div class="side-toolbar">
-          <div class="undo-group">
-            <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
-            <span class="undo-sep" aria-hidden="true">│</span>
-            <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
-          </div>
           <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
-          <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
+          <button id="dailyBtn" type="button" class="tool-btn" data-text="dailyBtn">Daily</button>
+          <button id="puzzleBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
           <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
         </div>
 
@@ -1033,15 +1084,12 @@ html[data-felt="linen"] .cascade-col {
           <button id="sideTabEval" type="button" class="side-tab-btn" role="tab" aria-selected="false" data-side-target="eval" data-text="tabEval">Eval</button>
         </div>
 
-        <!-- Record & Shortcuts Panel -->
+        <!-- Record Panel -->
         <section class="side-card panel-record" aria-label="Move record">
           <div class="card-head">
             <h2 data-text="moveRecord">Move Record</h2>
             <div class="head-actions">
-              <button id="dailyBtn" type="button" class="mini-btn" data-text="dailyBtn">Daily</button>
-              <button id="replayDealBtn" type="button" class="mini-btn" data-text="replayDeal">Replay Deal</button>
               <button id="ioBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="recordIO">Save / Load</button>
-              <button id="puzzleBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
             </div>
           </div>
           <ol id="moveLog" class="move-log" aria-live="off"></ol>
@@ -1053,10 +1101,16 @@ html[data-felt="linen"] .cascade-col {
             <h2 data-text="evalTitle">◎ Evaluation</h2>
             <span id="evalStatusTag" class="status-pill" data-text="evalOff">Off</span>
           </div>
-          <label class="switch-row eval-solver-row">
-            <input id="allowSolverToggle" type="checkbox" checked>
-            <span data-text="evalSolverToggle">Allow full-deck solver check</span>
-          </label>
+          <div class="eval-controls">
+            <label class="eval-depth-row">
+              <span data-text="solverDepth">Solver depth</span>
+              <select id="levelSelect" class="ctrl-select level-select" aria-label="Solver Level"></select>
+            </label>
+            <label class="switch-row eval-solver-row">
+              <input id="allowSolverToggle" type="checkbox" checked>
+              <span data-text="evalSolverToggle">Allow full-deck solver check</span>
+            </label>
+          </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” for best next move, minimum remaining moves estimate, deadlock alert, and one-step auto-play.</p>
           </div>
@@ -1072,13 +1126,22 @@ html[data-felt="linen"] .cascade-col {
     </nav>
   </div>
 
-  <!-- Mode / Rules / Deal Number / Appearance Dialog -->
+  <!-- Mode / Rules / Deal Number Dialog -->
   <dialog id="modeDialog" class="modal-dialog wide" aria-labelledby="modeDialogTitle">
     <div class="dialog-head">
       <h2 id="modeDialogTitle" data-text="modeMenu">☰ Mode</h2>
       <button type="button" class="icon-btn dialog-close" data-close="modeDialog" aria-label="Close">×</button>
     </div>
     <div class="dialog-scroll">
+      <div class="form-section">
+        <h3 data-text="quickStart">Quick Start</h3>
+        <div class="quick-mode-row">
+          <button id="modeDailyBtn" type="button" class="act-btn" data-text="modeDaily">Today’s Daily</button>
+          <button id="modeReplayBtn" type="button" class="act-btn" data-text="replayDeal">Replay Deal</button>
+          <button id="modePuzzleBtn" type="button" class="act-btn" data-text="puzzles">Puzzles</button>
+        </div>
+      </div>
+
       <div class="form-section">
         <h3 data-text="ruleVariants">Variant Rules</h3>
         <div class="rules-grid">
@@ -1110,27 +1173,11 @@ html[data-felt="linen"] .cascade-col {
           <input id="dealJumpInput" class="text-input" type="number" min="1" max="2147483647" inputmode="numeric" placeholder="1" aria-label="Deal number">
           <button id="dealJumpBtn" type="button" class="act-btn" data-text="dealJumpBtn">Go</button>
           <button id="jump11982Btn" type="button" class="act-btn" dir="ltr">#11982</button>
-          <button id="modeDailyBtn" type="button" class="act-btn" data-text="modeDaily">Today’s Daily</button>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
         </div>
       </div>
     </div>
     <div class="modal-actions">
-      <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Deal</button>
+      <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyRandomDeal">Apply Rules &amp; New Random Deal</button>
       <button type="button" class="act-btn" data-close="modeDialog" data-text="cancel">Cancel</button>
     </div>
   </dialog>
@@ -1260,7 +1307,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 /*
@@ -1312,10 +1359,11 @@ const RELEASE = 'v001';
     evalHintBtn: 'Hint',
     newRound: '↺ New',
     modeMenu: '☰ Mode',
-    autoComplete: '✨ Auto Complete',
+    autoComplete: 'Auto Complete',
     replayDeal: 'Replay Deal',
     dailyBtn: 'Daily',
     modeDaily: 'Today’s Daily',
+    quickStart: 'Quick Start',
     recordIO: 'Save / Load',
     puzzles: 'Puzzles',
     statsTitle: 'Statistics',
@@ -1326,6 +1374,8 @@ const RELEASE = 'v001';
     statsBestTime: 'Best Time',
     statsScopeNote: 'Tracked separately by variant & free cells.',
     resetStatsConfirm: 'Tap again to reset statistics for this variant.',
+    newRoundConfirm: 'Tap “New” again to abandon this deal and start a new one.',
+    newRoundConfirmBtn: 'Confirm New?',
     moveRecord: 'Move Record',
     tabTable: 'Table',
     tabRecord: 'Record',
@@ -1333,6 +1383,7 @@ const RELEASE = 'v001';
     evalTitle: '◎ Evaluation',
     evalOff: 'Off',
     evalOn: 'Active',
+    solverDepth: 'Solver depth',
     evalSolverToggle: 'Allow full-deck solver check',
     evalPrompt: 'Enable “◎ Eval” for best next move, minimum remaining moves estimate, deadlock alert, and one-step auto-play.',
     evalStepBtn: '▶ Play 1 Step',
@@ -1375,6 +1426,7 @@ const RELEASE = 'v001';
     feltDark: 'Low-Glare Dark',
     fourColor: '4-Color suits (colorblind-friendly)',
     applyStart: 'Apply & Deal',
+    applyRandomDeal: 'Apply Rules & New Random Deal',
     wonTitle: 'Congratulations!',
     wonSub: 'Cleared deal #{seed} in {moves} moves · {time}',
     wonPuzzleSub: 'Puzzle solved in {moves} moves · {time}',
@@ -1386,6 +1438,12 @@ const RELEASE = 'v001';
     shareDescDeal: 'Share Microsoft FreeCell deal #{seed} ({rules}) to race moves & time.',
     shareDescDaily: 'Share Daily Challenge {daily} (#{seed}, {rules}) with friends.',
     shareDescPuzzle: 'Share puzzle “{title}” ({rules}) via link or QR code.',
+    shareWonDeal: 'I cleared FreeCell deal #{seed} ({rules}) in {moves} moves ({time}). Can you beat it?',
+    shareWonDaily: 'I cleared Daily Challenge {daily} (#{seed}, {rules}) in {moves} moves ({time}). Can you beat it?',
+    shareWonPuzzle: 'I solved puzzle “{title}” in {moves} moves ({time}). Try it!',
+    targetBanner: 'Challenge target: {moves} moves · {time}',
+    capFormulaToast: 'Supermove capacity: {cap} card(s) = (1 + {fc} free cells) × 2^({ec} empty cols).',
+    capFormulaEightOff: 'Eight Off capacity: {cap} card(s) = 1 + {fc} empty free cells (empty cols accept Kings only).',
     dealBadge: 'Deal #{seed}',
     dailyBadge: 'Daily {daily}',
     puzzleBadge: 'Puzzle',
@@ -1399,7 +1457,7 @@ const RELEASE = 'v001';
     kingOnlyBlocked: 'Eight Off allows only Kings in empty columns.',
     helpPlay: '<strong>How to play:</strong> Move all 52 cards to the 4 suit foundations (A→K). Tap a card or valid sequence for a smart move, double-tap to send to foundations or a free cell, or drag whole runs. <strong>Supermove limit</strong> is (1 + free cells) × 2^(empty columns excluding destination).',
     helpUndo: '<strong>Undo &amp; Forward:</strong> Unlimited <strong>↶ Undo</strong> and <strong>↷ Forward</strong> let you explore lines freely. Undoing a move also rolls back its triggered safe auto-foundation moves as one atomic step.',
-    helpEval: '<strong>Solver &amp; ◎ Eval:</strong> Choose Lv.1–Lv.6 in the header. Enable <strong>◎ Eval</strong> for best next move, minimum remaining moves estimate, deadlock detection, and one-step auto-play. L6 runs a symmetry-reduced heuristic solver locally with zero server calls.',
+    helpEval: '<strong>Solver &amp; ◎ Eval:</strong> Enable <strong>◎ Eval</strong> and pick solver depth Lv.1–Lv.6 inside the Eval panel for best next move, minimum remaining moves estimate, deadlock detection, and one-step auto-play. L6 runs a symmetry-reduced heuristic solver locally with zero server calls.',
     helpShare: '<strong>Deals, Variants &amp; Share:</strong> Every Microsoft FreeCell deal <strong>#1–#32000</strong> is reproduced bit-for-bit (including famous unsolvable <strong>#11982</strong>). Variants (2–5 free cells, Baker’s Game, Eight Off, safe auto-foundation) are encoded inside share links, QR codes, and <strong>FREECELL-RECORD v1</strong>.',
     helpLeisure: '<strong>Pure Strategy &amp; Offline:</strong> 100% client-side, free, ad-free, no login, no gambling. Single-player FreeCell needs no multiplayer server or encryption; social play happens via shared deal numbers, daily challenges, and QR speed races.',
     checkUpdate: 'Check for updates and install',
@@ -1458,10 +1516,11 @@ const RELEASE = 'v001';
     evalHintBtn: '提示',
     newRound: '↺ 新一局',
     modeMenu: '☰ 模式',
-    autoComplete: '✨ 一鍵收完',
+    autoComplete: '一鍵收完',
     replayDeal: '重玩同局',
     dailyBtn: '每日',
     modeDaily: '今日挑戰',
+    quickStart: '快捷開局',
     recordIO: '存 / 讀牌譜',
     puzzles: '題庫',
     statsTitle: '戰績統計',
@@ -1472,6 +1531,8 @@ const RELEASE = 'v001';
     statsBestTime: '最佳時間',
     statsScopeNote: '依規則流派與暫存格數分開統計。',
     resetStatsConfirm: '再按一次確認歸零此規則戰績。',
+    newRoundConfirm: '再按一次「新一局」確認放棄本局並開新局。',
+    newRoundConfirmBtn: '確認新局？',
     moveRecord: '移動紀錄',
     tabTable: '牌桌',
     tabRecord: '紀錄',
@@ -1479,6 +1540,7 @@ const RELEASE = 'v001';
     evalTitle: '◎ 評估分析',
     evalOff: '未開啟',
     evalOn: '分析中',
+    solverDepth: '軍師深度',
     evalSolverToggle: '允許完整求解器搜尋',
     evalPrompt: '開啟「◎ 評估」可看下一步最佳推薦、預計最少剩餘步數、死局偵測與一鍵讓電腦走一步。',
     evalStepBtn: '▶ 讓電腦走一步',
@@ -1521,6 +1583,7 @@ const RELEASE = 'v001';
     feltDark: '低對比暗色',
     fourColor: '四色花色（色盲友善）',
     applyStart: '套用並開新局',
+    applyRandomDeal: '套用規則開新隨機局',
     wonTitle: '恭喜通關！',
     wonSub: '成功破解局 #{seed}｜{moves} 步 · {time}',
     wonPuzzleSub: '完成殘局挑戰｜{moves} 步 · {time}',
@@ -1532,6 +1595,12 @@ const RELEASE = 'v001';
     shareDescDeal: '分享經典新接龍局 #{seed}（{rules}），和朋友同副牌比步數與時間。',
     shareDescDaily: '分享每日挑戰 {daily}（#{seed}，{rules}）一起競速。',
     shareDescPuzzle: '透過連結或 QR 分享殘局題目「{title}」（{rules}）。',
+    shareWonDeal: '我在新接龍用 {moves} 步（{time}）破解局 #{seed}（{rules}），換你挑戰！',
+    shareWonDaily: '我用 {moves} 步（{time}）破解每日挑戰 {daily}（#{seed}，{rules}），來 PK！',
+    shareWonPuzzle: '我用 {moves} 步（{time}）破解殘局「{title}」，換你試試！',
+    targetBanner: '挑戰目標：{moves} 步 · {time}',
+    capFormulaToast: '整疊上限 {cap} 張（公式：(1 + {fc} 空暫存) × 2^({ec} 空欄)）。',
+    capFormulaEightOff: 'Eight Off 整疊上限 {cap} 張（1 + {fc} 空暫存；空欄僅限 K）。',
     dealBadge: '局 #{seed}',
     dailyBadge: '每日 {daily}',
     puzzleBadge: '殘局',
@@ -1545,7 +1614,7 @@ const RELEASE = 'v001';
     kingOnlyBlocked: 'Eight Off 流派僅允許 K 移入空欄。',
     helpPlay: '<strong>基本玩法：</strong>將 52 張牌依花色 A→K 收齊至右上 4 個收牌堆。<strong>單擊</strong>自動智慧移動、<strong>雙擊</strong>收牌或暫存、<strong>拖曳</strong>可搬移整疊有效降序序列。<strong>整疊上限</strong>為 (1 + 空暫存格) × 2^(排除目標後之空欄數)。',
     helpUndo: '<strong>悔棋與前進：</strong>支援無條件無限<strong>↶ 悔棋</strong>與<strong>↷ 前進</strong>。退回一步時會將連帶觸發的安全自動收牌一併退回，方便自由試錯。',
-    helpEval: '<strong>求解器與 ◎ 評估：</strong>頂列可切換 Lv.1–Lv.6 難度。開啟<strong>◎ 評估</strong>即可查看預計最少剩餘步數、最佳下一步推薦、死局偵測與一鍵讓電腦走一步；L6 採對稱去重啟發式搜尋，純本機運算不連線。',
+    helpEval: '<strong>求解器與 ◎ 評估：</strong>開啟<strong>◎ 評估</strong>並在評估面板調整軍師深度 Lv.1–Lv.6，即可查看預計最少剩餘步數、最佳下一步推薦、死局偵測與一鍵讓電腦走一步；L6 採對稱去重啟發式搜尋，純本機運算不連線。',
     helpShare: '<strong>經典局號與變體分享：</strong>100% 相容微軟新接龍 <strong>#1–#32000</strong>（清楚辨識經典無解局 <strong>#11982</strong>）。暫存格數（2–5）、流派（標準 / Baker’s / Eight Off）與安全自動收牌設定皆編入分享連結、QR 與 <strong>FREECELL-RECORD v1</strong> 牌譜。',
     helpLeisure: '<strong>單人純策略與離線：</strong>免註冊、零廣告、純免費無賭博。全明牌單人紙牌免除多人連線與加密，改以經典局號、每日挑戰與 QR 分享同副牌競速。',
     checkUpdate: '檢查更新並安裝',
@@ -1603,10 +1672,11 @@ const RELEASE = 'v001';
     evalHintBtn: '提示',
     newRound: '↺ 新一局',
     modeMenu: '☰ 模式',
-    autoComplete: '✨ 一键收完',
+    autoComplete: '一键收完',
     replayDeal: '重玩同局',
     dailyBtn: '每日',
     modeDaily: '今日挑战',
+    quickStart: '快捷开局',
     recordIO: '存 / 读牌谱',
     puzzles: '题库',
     statsTitle: '战绩统计',
@@ -1617,6 +1687,8 @@ const RELEASE = 'v001';
     statsBestTime: '最佳时间',
     statsScopeNote: '按规则流派与暂存格数分开统计。',
     resetStatsConfirm: '再按一次确认归零此规则战绩。',
+    newRoundConfirm: '再按一次“新一局”确认放弃本局并开新局。',
+    newRoundConfirmBtn: '确认新局？',
     moveRecord: '移动记录',
     tabTable: '牌桌',
     tabRecord: '记录',
@@ -1624,6 +1696,7 @@ const RELEASE = 'v001';
     evalTitle: '◎ 评估分析',
     evalOff: '未开启',
     evalOn: '分析中',
+    solverDepth: '军师深度',
     evalSolverToggle: '允许完整求解器搜索',
     evalPrompt: '开启“◎ 评估”可查看下一步最佳推荐、预计最少剩余步数、死局检测与一键让电脑走一步。',
     evalStepBtn: '▶ 让电脑走一步',
@@ -1664,6 +1737,7 @@ const RELEASE = 'v001';
     feltDark: '低对比暗色',
     fourColor: '四色花色（色盲友好）',
     applyStart: '应用并开新局',
+    applyRandomDeal: '应用规则开新随机局',
     wonTitle: '恭喜通关！',
     wonSub: '成功破解局 #{seed}｜{moves} 步 · {time}',
     wonPuzzleSub: '完成残局挑战｜{moves} 步 · {time}',
@@ -1675,6 +1749,12 @@ const RELEASE = 'v001';
     shareDescDeal: '分享经典空当接龙局 #{seed}（{rules}），与朋友同副牌比步数与时间。',
     shareDescDaily: '分享每日挑战 {daily}（#{seed}，{rules}）一起竞速。',
     shareDescPuzzle: '通过链接或 QR 分享残局题目“{title}”（{rules}）。',
+    shareWonDeal: '我在空当接龙用 {moves} 步（{time}）破解局 #{seed}（{rules}），换你挑战！',
+    shareWonDaily: '我用 {moves} 步（{time}）破解每日挑战 {daily}（#{seed}，{rules}），来 PK！',
+    shareWonPuzzle: '我用 {moves} 步（{time}）破解残局“{title}”，换你试试！',
+    targetBanner: '挑战目标：{moves} 步 · {time}',
+    capFormulaToast: '整叠上限 {cap} 张（公式：(1 + {fc} 空暂存) × 2^({ec} 空列)）。',
+    capFormulaEightOff: 'Eight Off 整叠上限 {cap} 张（1 + {fc} 空暂存；空列仅限 K）。',
     dealBadge: '局 #{seed}',
     dailyBadge: '每日 {daily}',
     puzzleBadge: '残局',
@@ -1686,7 +1766,7 @@ const RELEASE = 'v001';
     kingOnlyBlocked: 'Eight Off 流派仅允许 K 移入空列。',
     helpPlay: '<strong>基本玩法：</strong>将 52 张牌按花色 A→K 收齐至右上 4 个收牌堆。<strong>单击</strong>自动智能移动、<strong>双击</strong>收牌或暂存、<strong>拖拽</strong>可搬移整叠有效降序序列。<strong>整叠上限</strong>为 (1 + 空暂存格) × 2^(排除目标后之空列数)。',
     helpUndo: '<strong>悔棋与前进：</strong>支持无条件无限<strong>↶ 悔棋</strong>与<strong>↷ 前进</strong>。退回一步时会将连带触发的安全自动收牌一并退回，方便自由试错。',
-    helpEval: '<strong>求解器与 ◎ 评估：</strong>顶栏可切换 Lv.1–Lv.6 难度。开启<strong>◎ 评估</strong>即可查看预计最少剩余步数、最佳下一步推荐、死局检测与一键让电脑走一步；L6 采用对称去重启发式搜索，纯本地运算不联网。',
+    helpEval: '<strong>求解器与 ◎ 评估：</strong>开启<strong>◎ 评估</strong>并在评估面板调整军师深度 Lv.1–Lv.6，即可查看预计最少剩余步数、最佳下一步推荐、死局检测与一键让电脑走一步；L6 采用对称去重启发式搜索，纯本地运算不联网。',
     helpShare: '<strong>经典局号与变体分享：</strong>100% 兼容微软空当接龙 <strong>#1–#32000</strong>（清晰标识经典无解局 <strong>#11982</strong>）。暂存格数（2–5）、流派（标准 / Baker’s / Eight Off）与安全自动收牌设置均编入分享链接、QR 与 <strong>FREECELL-RECORD v1</strong> 牌谱。',
     helpLeisure: '<strong>单人纯策略与离线：</strong>免注册、零广告、纯免费无赌博。全明牌单人纸牌免除多人联机与加密，改以经典局号、每日挑战与 QR 分享同副牌竞速。',
     checkUpdate: '检查更新并安装',
@@ -1735,7 +1815,7 @@ const RELEASE = 'v001';
       appTitle: 'フリーセル', autoLang: '自動検出', help: 'ヘルプ', share: '共有', cancel: 'キャンセル',
       copy: 'コピー', copyLink: 'リンクをコピー', copyRecord: '棋譜をコピー', undo: '↶ 戻す', forward: '↷ 進む',
       evalBtn: '◎ 評価', evalHintBtn: 'ヒント', newRound: '↺ 新規', modeMenu: '☰ 設定',
-      autoComplete: '✨ 自動完成', replayDeal: '同じ局', dailyBtn: '毎日', puzzles: '詰み問題',
+      autoComplete: '自動完成', replayDeal: '同じ局', dailyBtn: '毎日', puzzles: '詰み問題',
       statsTitle: '戦績', resetStats: 'リセット', statsWins: '勝利', statsRate: '勝率',
       moveRecord: '手順記録', tabTable: '盤面', tabRecord: '記録', tabEval: '評価',
       evalTitle: '◎ 評価', evalOff: 'オフ', evalStepBtn: '▶ 1手進める',
@@ -1749,7 +1829,7 @@ const RELEASE = 'v001';
       appTitle: '프리셀', autoLang: '자동 감지', help: '도움말', share: '공유', cancel: '취소',
       copy: '복사', copyLink: '링크 복사', copyRecord: '기록 복사', undo: '↶ 무르기', forward: '↷ 앞으로',
       evalBtn: '◎ 평가', evalHintBtn: '힌트', newRound: '↺ 새 게임', modeMenu: '☰ 모드',
-      autoComplete: '✨ 자동 완성', replayDeal: '다시 풀기', dailyBtn: '일일', puzzles: '퍼즐',
+      autoComplete: '자동 완성', replayDeal: '다시 풀기', dailyBtn: '일일', puzzles: '퍼즐',
       statsTitle: '통계', resetStats: '초기화', statsWins: '승리', statsRate: '승률',
       moveRecord: '이동 기록', tabTable: '테이블', tabRecord: '기록', tabEval: '평가',
       evalTitle: '◎ 평가', evalOff: '꺼짐', evalStepBtn: '▶ 1수 진행',
@@ -1763,7 +1843,7 @@ const RELEASE = 'v001';
       appTitle: 'Carta Blanca', autoLang: 'Automático', help: 'Ayuda', share: 'Compartir', cancel: 'Cancelar',
       copy: 'Copiar', copyLink: 'Copiar enlace', undo: '↶ Deshacer', forward: '↷ Avanzar',
       evalBtn: '◎ Eval', evalHintBtn: 'Pista', newRound: '↺ Nueva', modeMenu: '☰ Modo',
-      autoComplete: '✨ Autocompletar', replayDeal: 'Repetir', dailyBtn: 'Diaria', puzzles: 'Retos',
+      autoComplete: 'Autocompletar', replayDeal: 'Repetir', dailyBtn: 'Diaria', puzzles: 'Retos',
       statsTitle: 'Estadísticas', resetStats: 'Reiniciar', tabTable: 'Mesa', tabRecord: 'Registro', tabEval: 'Eval',
       wonTitle: '¡Victoria!', movesLabel: 'Mov.', timeLabel: 'Tiempo',
       checkUpdate: 'Buscar e instalar actualizaciones',
@@ -1775,7 +1855,7 @@ const RELEASE = 'v001';
       appTitle: 'FreeCell Paciência', autoLang: 'Automático', help: 'Ajuda', share: 'Compartilhar', cancel: 'Cancelar',
       copy: 'Copiar', copyLink: 'Copiar link', undo: '↶ Desfazer', forward: '↷ Avançar',
       evalBtn: '◎ Aval.', evalHintBtn: 'Dica', newRound: '↺ Novo', modeMenu: '☰ Modo',
-      autoComplete: '✨ Completar', replayDeal: 'Repetir', dailyBtn: 'Diário', puzzles: 'Desafios',
+      autoComplete: 'Completar', replayDeal: 'Repetir', dailyBtn: 'Diário', puzzles: 'Desafios',
       statsTitle: 'Estatísticas', resetStats: 'Zerar', tabTable: 'Mesa', tabRecord: 'Registro', tabEval: 'Aval.',
       wonTitle: 'Parabéns!', movesLabel: 'Mov.', timeLabel: 'Tempo',
       checkUpdate: 'Verificar e instalar atualizações',
@@ -1787,7 +1867,7 @@ const RELEASE = 'v001';
       appTitle: 'FreeCell Solitaire', autoLang: 'Auto', help: 'Aide', share: 'Partager', cancel: 'Annuler',
       copy: 'Copier', copyLink: 'Copier le lien', undo: '↶ Annuler', forward: '↷ Avancer',
       evalBtn: '◎ Éval.', evalHintBtn: 'Indice', newRound: '↺ Nouveau', modeMenu: '☰ Mode',
-      autoComplete: '✨ Auto-fin', replayDeal: 'Rejouer', dailyBtn: 'Jour', puzzles: 'Défis',
+      autoComplete: 'Auto-fin', replayDeal: 'Rejouer', dailyBtn: 'Jour', puzzles: 'Défis',
       statsTitle: 'Statistiques', resetStats: 'Réinitialiser', tabTable: 'Table', tabRecord: 'Journal', tabEval: 'Éval.',
       wonTitle: 'Bravo !', movesLabel: 'Coups', timeLabel: 'Temps',
       checkUpdate: 'Vérifier et installer la mise à jour',
@@ -1799,7 +1879,7 @@ const RELEASE = 'v001';
       appTitle: 'FreeCell Solitär', autoLang: 'Automatisch', help: 'Hilfe', share: 'Teilen', cancel: 'Abbrechen',
       copy: 'Kopieren', copyLink: 'Link kopieren', undo: '↶ Zurück', forward: '↷ Vorwärts',
       evalBtn: '◎ Analyse', evalHintBtn: 'Tipp', newRound: '↺ Neu', modeMenu: '☰ Modus',
-      autoComplete: '✨ Auto-Ende', replayDeal: 'Neu starten', dailyBtn: 'Täglich', puzzles: 'Rätsel',
+      autoComplete: 'Auto-Ende', replayDeal: 'Neu starten', dailyBtn: 'Täglich', puzzles: 'Rätsel',
       statsTitle: 'Statistik', resetStats: 'Zurücksetzen', tabTable: 'Tisch', tabRecord: 'Verlauf', tabEval: 'Analyse',
       wonTitle: 'Gewonnen!', movesLabel: 'Züge', timeLabel: 'Zeit',
       checkUpdate: 'Updates prüfen und installieren',
@@ -1811,7 +1891,7 @@ const RELEASE = 'v001';
       appTitle: 'FreeCell Solitario', autoLang: 'Automatico', help: 'Aiuto', share: 'Condividi', cancel: 'Annulla',
       copy: 'Copia', copyLink: 'Copia link', undo: '↶ Annulla', forward: '↷ Avanti',
       evalBtn: '◎ Eval', evalHintBtn: 'Aiuto', newRound: '↺ Nuova', modeMenu: '☰ Modo',
-      autoComplete: '✨ Completa', replayDeal: 'Ripeti', dailyBtn: 'Giorno', puzzles: 'Sfide',
+      autoComplete: 'Completa', replayDeal: 'Ripeti', dailyBtn: 'Giorno', puzzles: 'Sfide',
       statsTitle: 'Statistiche', resetStats: 'Azzera', tabTable: 'Tavolo', tabRecord: 'Cronologia', tabEval: 'Eval',
       wonTitle: 'Vittoria!', movesLabel: 'Mosse', timeLabel: 'Tempo',
       checkUpdate: 'Controlla e installa aggiornamenti',
@@ -1823,7 +1903,7 @@ const RELEASE = 'v001';
       appTitle: 'Свободная ячейка', autoLang: 'Авто', help: 'Справка', share: 'Поделиться', cancel: 'Отмена',
       copy: 'Копировать', copyLink: 'Копировать ссылку', undo: '↶ Назад', forward: '↷ Вперёд',
       evalBtn: '◎ Оценка', evalHintBtn: 'Подсказка', newRound: '↺ Новая', modeMenu: '☰ Режим',
-      autoComplete: '✨ Автосбор', replayDeal: 'Повторить', dailyBtn: 'День', puzzles: 'Задачи',
+      autoComplete: 'Автосбор', replayDeal: 'Повторить', dailyBtn: 'День', puzzles: 'Задачи',
       statsTitle: 'Статистика', resetStats: 'Сброс', tabTable: 'Стол', tabRecord: 'Журнал', tabEval: 'Оценка',
       wonTitle: 'Победа!', movesLabel: 'Ходы', timeLabel: 'Время',
       checkUpdate: 'Проверить и установить обновление',
@@ -1835,7 +1915,7 @@ const RELEASE = 'v001';
       appTitle: 'FreeCell Oyunu', autoLang: 'Otomatik', help: 'Yardım', share: 'Paylaş', cancel: 'İptal',
       copy: 'Kopyala', copyLink: 'Bağlantıyı kopyala', undo: '↶ Geri', forward: '↷ İleri',
       evalBtn: '◎ Analiz', evalHintBtn: 'İpucu', newRound: '↺ Yeni', modeMenu: '☰ Mod',
-      autoComplete: '✨ Otomatik Bitir', replayDeal: 'Tekrarla', dailyBtn: 'Günlük', puzzles: 'Bulmacalar',
+      autoComplete: 'Otomatik Bitir', replayDeal: 'Tekrarla', dailyBtn: 'Günlük', puzzles: 'Bulmacalar',
       statsTitle: 'İstatistik', resetStats: 'Sıfırla', tabTable: 'Masa', tabRecord: 'Kayıt', tabEval: 'Analiz',
       wonTitle: 'Tebrikler!', movesLabel: 'Hamle', timeLabel: 'Süre',
       checkUpdate: 'Güncellemeleri kontrol et ve kur',
@@ -1847,7 +1927,7 @@ const RELEASE = 'v001';
       appTitle: 'فري سيل', autoLang: 'تلقائي', help: 'مساعدة', share: 'مشاركة', cancel: 'إلغاء',
       copy: 'نسخ', copyLink: 'نسخ الرابط', undo: '↶ تراجع', forward: '↷ تقدم',
       evalBtn: '◎ تقييم', evalHintBtn: 'تلميح', newRound: '↺ جديد', modeMenu: '☰ الوضع',
-      autoComplete: '✨ إنهاء تلقائي', replayDeal: 'إعادة', dailyBtn: 'يومي', puzzles: 'ألغاز',
+      autoComplete: 'إنهاء تلقائي', replayDeal: 'إعادة', dailyBtn: 'يومي', puzzles: 'ألغاز',
       statsTitle: 'الإحصائيات', resetStats: 'تصفير', tabTable: 'الطاولة', tabRecord: 'السجل', tabEval: 'التقييم',
       wonTitle: 'أحسنت!', movesLabel: 'حركات', timeLabel: 'الوقت',
       checkUpdate: 'التحقق من التحديثات والتثبيت',
@@ -1859,7 +1939,7 @@ const RELEASE = 'v001';
       appTitle: 'फ्रीसेल', autoLang: 'स्वतः', help: 'सहायता', share: 'साझा करें', cancel: 'रद्द करें',
       copy: 'कॉपी', copyLink: 'लिंक कॉपी करें', undo: '↶ पूर्ववत', forward: '↷ आगे',
       evalBtn: '◎ मूल्यांकन', evalHintBtn: 'संकेत', newRound: '↺ नया', modeMenu: '☰ मोड',
-      autoComplete: '✨ स्वतः पूर्ण', replayDeal: 'दोबारा', dailyBtn: 'दैनिक', puzzles: 'पहेलियाँ',
+      autoComplete: 'स्वतः पूर्ण', replayDeal: 'दोबारा', dailyBtn: 'दैनिक', puzzles: 'पहेलियाँ',
       statsTitle: 'आँकड़े', resetStats: 'रीसेट', tabTable: 'टेबल', tabRecord: 'रिकॉर्ड', tabEval: 'मूल्यांकन',
       wonTitle: 'बधाई हो!', movesLabel: 'चालें', timeLabel: 'समय',
       checkUpdate: 'अपडेट जाँचें और इंस्टॉल करें',
@@ -1871,7 +1951,7 @@ const RELEASE = 'v001';
       appTitle: 'ফ্রিসেল', autoLang: 'স্বয়ংক্রিয়', help: 'সাহায্য', share: 'শেয়ার', cancel: 'বাতিল',
       copy: 'কপি', copyLink: 'লিঙ্ক কপি করুন', undo: '↶ পূর্বাবস্থা', forward: '↷ এগিয়ে',
       evalBtn: '◎ মূল্যায়ন', evalHintBtn: 'ইঙ্গিত', newRound: '↺ নতুন', modeMenu: '☰ মোড',
-      autoComplete: '✨ স্বয়ংক্রিয়', replayDeal: 'পুনরায়', dailyBtn: 'দৈনিক', puzzles: 'ধাঁধা',
+      autoComplete: 'স্বয়ংক্রিয়', replayDeal: 'পুনরায়', dailyBtn: 'দৈনিক', puzzles: 'ধাঁধা',
       statsTitle: 'পরিসংখ্যান', resetStats: 'রিসেট', tabTable: 'টেবিল', tabRecord: 'রেকর্ড', tabEval: 'মূল্যায়ন',
       wonTitle: 'অভিনন্দন!', movesLabel: 'চাল', timeLabel: 'সময়',
       checkUpdate: 'আপডেট যাচাই ও ইনস্টল করুন',
@@ -1883,7 +1963,7 @@ const RELEASE = 'v001';
       appTitle: 'FreeCell Klasik', autoLang: 'Otomatis', help: 'Bantuan', share: 'Bagikan', cancel: 'Batal',
       copy: 'Salin', copyLink: 'Salin tautan', undo: '↶ Urung', forward: '↷ Maju',
       evalBtn: '◎ Eval', evalHintBtn: 'Petunjuk', newRound: '↺ Baru', modeMenu: '☰ Mode',
-      autoComplete: '✨ Selesai Otomatis', replayDeal: 'Ulangi', dailyBtn: 'Harian', puzzles: 'Tantangan',
+      autoComplete: 'Selesai Otomatis', replayDeal: 'Ulangi', dailyBtn: 'Harian', puzzles: 'Tantangan',
       statsTitle: 'Statistik', resetStats: 'Reset', tabTable: 'Meja', tabRecord: 'Catatan', tabEval: 'Eval',
       wonTitle: 'Menang!', movesLabel: 'Langkah', timeLabel: 'Waktu',
       checkUpdate: 'Periksa dan pasang pembaruan',
@@ -1895,7 +1975,7 @@ const RELEASE = 'v001';
       appTitle: 'FreeCell Cổ điển', autoLang: 'Tự động', help: 'Trợ giúp', share: 'Chia sẻ', cancel: 'Hủy',
       copy: 'Sao chép', copyLink: 'Sao chép liên kết', undo: '↶ Hoàn tác', forward: '↷ Tiến',
       evalBtn: '◎ Đánh giá', evalHintBtn: 'Gợi ý', newRound: '↺ Mới', modeMenu: '☰ Chế độ',
-      autoComplete: '✨ Tự hoàn thành', replayDeal: 'Chơi lại', dailyBtn: 'Hằng ngày', puzzles: 'Câu đố',
+      autoComplete: 'Tự hoàn thành', replayDeal: 'Chơi lại', dailyBtn: 'Hằng ngày', puzzles: 'Câu đố',
       statsTitle: 'Thống kê', resetStats: 'Đặt lại', tabTable: 'Bàn', tabRecord: 'Lịch sử', tabEval: 'Đánh giá',
       wonTitle: 'Chiến thắng!', movesLabel: 'Nước', timeLabel: 'Thời gian',
       checkUpdate: 'Kiểm tra và cài đặt bản cập nhật',
@@ -1907,7 +1987,7 @@ const RELEASE = 'v001';
       appTitle: 'ฟรีเซลล์', autoLang: 'อัตโนมัติ', help: 'ช่วยเหลือ', share: 'แชร์', cancel: 'ยกเลิก',
       copy: 'คัดลอก', copyLink: 'คัดลอกลิงก์', undo: '↶ ย้อนกลับ', forward: '↷ ถัดไป',
       evalBtn: '◎ ประเมิน', evalHintBtn: 'คำใบ้', newRound: '↺ เริ่มใหม่', modeMenu: '☰ โหมด',
-      autoComplete: '✨ เก็บไพ่อัตโนมัติ', replayDeal: 'เล่นซ้ำ', dailyBtn: 'รายวัน', puzzles: 'ปริศนา',
+      autoComplete: 'เก็บไพ่อัตโนมัติ', replayDeal: 'เล่นซ้ำ', dailyBtn: 'รายวัน', puzzles: 'ปริศนา',
       statsTitle: 'สถิติ', resetStats: 'รีเซ็ต', tabTable: 'โต๊ะ', tabRecord: 'บันทึก', tabEval: 'ประเมิน',
       wonTitle: 'ชนะแล้ว!', movesLabel: 'ตา', timeLabel: 'เวลา',
       checkUpdate: 'ตรวจสอบและติดตั้งอัปเดต',
@@ -3006,9 +3086,14 @@ const RELEASE = 'v001';
   function findBestSmartMove(state, from, count) {
     const cnt = count == null ? 1 : count;
     const moves = [];
+    let homeMove = null;
     if (cnt === 1) {
       const mHome = { from, to: { type: 'h' }, count: 1 };
-      if (isMoveLegal(state, mHome)) return mHome;
+      if (isMoveLegal(state, mHome)) {
+        const lead = from.type === 't' ? state.freeCells[from.index] : state.cascades[from.index][state.cascades[from.index].length - 1];
+        if (state.rules.safeAuto || isSafeAutoFoundation(state, lead)) return mHome;
+        homeMove = mHome;
+      }
     }
     // Non-empty cascade destinations (prefer longer destination run / exposing useful card)
     let bestCol = null;
@@ -3023,6 +3108,7 @@ const RELEASE = 'v001';
       if (sc > bestScore) { bestScore = sc; bestCol = mv; }
     }
     if (bestCol) return bestCol;
+    if (homeMove) return homeMove;
 
     // Empty cascade destination
     for (let d = 0; d < 8; d++) {
@@ -4242,6 +4328,9 @@ const RELEASE = 'v001';
   let dragState = null;
   let toastTimer = null;
   let resetStatsArmed = 0;
+  let newDealArmed = 0;
+  let newDealArmTimer = null;
+  let challengeTarget = null; // { moves, sec } parsed from shared victory link
   let lastClickStamp = { id: '', time: 0 };
 
   const $ = id => document.getElementById(id);
@@ -4381,10 +4470,47 @@ const RELEASE = 'v001';
       clearTimeout(toastTimer);
       toastTimer = null;
     }
+    if (newDealArmTimer) {
+      clearTimeout(newDealArmTimer);
+      newDealArmTimer = null;
+    }
     if (window._fcResizeTimer) {
       clearTimeout(window._fcResizeTimer);
       window._fcResizeTimer = null;
     }
+  }
+
+  function disarmNewDeal() {
+    newDealArmed = 0;
+    if (newDealArmTimer) {
+      clearTimeout(newDealArmTimer);
+      newDealArmTimer = null;
+    }
+    const btn = $('tableNewBtn');
+    if (btn) {
+      btn.classList.remove('is-armed');
+      btn.textContent = t('newRound');
+    }
+  }
+
+  function requestNewDeal() {
+    if (state && state.moves > 0 && !state.won) {
+      const now = Date.now();
+      if (now - newDealArmed > 3500) {
+        newDealArmed = now;
+        const btn = $('tableNewBtn');
+        if (btn) {
+          btn.classList.add('is-armed');
+          btn.textContent = t('newRoundConfirmBtn');
+        }
+        clearTimeout(newDealArmTimer);
+        newDealArmTimer = setTimeout(disarmNewDeal, 3500);
+        showToast(t('newRoundConfirm'));
+        return;
+      }
+    }
+    disarmNewDeal();
+    startRandomMsDeal(prefs.rules);
   }
 
   function startClock() {
@@ -4406,7 +4532,9 @@ const RELEASE = 'v001';
     const o = opts || {};
     stopAutoComplete();
     cancelDrag();
+    disarmNewDeal();
     clearHint();
+    if (!o.keepTarget) challengeTarget = null;
     state = Core.cloneState(newState);
     history = [{ state: Core.cloneState(state), move: null, autoMoves: [], token: '' }];
     histIndex = 0;
@@ -4418,10 +4546,10 @@ const RELEASE = 'v001';
     if (prefs.evalOn) runEval();
   }
 
-  function startSeedDeal(seed, rulesOverride, dailyKey) {
+  function startSeedDeal(seed, rulesOverride, dailyKey, opts) {
     const rules = Core.normalizeRules(rulesOverride || prefs.rules);
     const next = Core.createGame({ seed, rules, dailyKey });
-    initGame(next);
+    initGame(next, opts);
   }
 
   function startRandomMsDeal(rulesOverride) {
@@ -4438,10 +4566,10 @@ const RELEASE = 'v001';
     startSeedDeal(seed, r, null);
   }
 
-  function startPuzzleById(id) {
+  function startPuzzleById(id, opts) {
     const pState = Core.loadPuzzle(id);
     if (!pState) return false;
-    initGame(pState);
+    initGame(pState, opts);
     return true;
   }
 
@@ -4455,6 +4583,7 @@ const RELEASE = 'v001';
       return false;
     }
     if (!countedPlay && !state.puzzleId) recordPlayStart();
+    disarmNewDeal();
     clearHint();
 
     // Truncate forward branch when branching from an undone state
@@ -4754,14 +4883,10 @@ const RELEASE = 'v001';
       verEl.textContent = `${RELEASE} by TaiOne`;
     }
 
-    // Sync appearance controls
+    // Sync appearance controls (unified inside Help dialog)
     document.documentElement.dataset.felt = prefs.felt || 'pine';
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      if ($(id)) $(id).value = prefs.felt || 'pine';
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      if ($(id)) $(id).checked = Boolean(prefs.fourColor);
-    }
+    if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt || 'pine';
+    if ($('helpFourColor')) $('helpFourColor').checked = Boolean(prefs.fourColor);
     if ($('allowSolverToggle')) $('allowSolverToggle').checked = Boolean(prefs.allowSolver);
   }
 
@@ -4778,6 +4903,16 @@ const RELEASE = 'v001';
     if ($('hudCap')) $('hudCap').textContent = String(Core.supermoveLimit(state, false));
     if ($('hudTime')) $('hudTime').textContent = formatTime(state.elapsedSec);
 
+    const tb = $('targetBanner');
+    if (tb) {
+      if (challengeTarget && !state.won) {
+        tb.textContent = t('targetBanner', { moves: challengeTarget.moves, time: formatTime(challengeTarget.sec) });
+        tb.hidden = false;
+      } else {
+        tb.hidden = true;
+      }
+    }
+
     const pb = $('puzzleBanner');
     if (pb) {
       const p = state.puzzleId ? Core.getPuzzleById(state.puzzleId) : null;
@@ -4792,11 +4927,19 @@ const RELEASE = 'v001';
     const canUndo = histIndex > 0;
     const canRedo = histIndex < history.length - 1;
     if ($('undoBtn')) $('undoBtn').disabled = !canUndo;
-    if ($('tableUndoBtn')) $('tableUndoBtn').disabled = !canUndo;
     if ($('redoBtn')) $('redoBtn').disabled = !canRedo;
 
+    const canAuto = Core.canAutoComplete(state);
+    const autoRow = $('autoCompleteRow');
     const autoBtn = $('autoCompleteBtn');
-    if (autoBtn) autoBtn.hidden = !Core.canAutoComplete(state);
+    if (autoRow) autoRow.hidden = !canAuto;
+    if (autoBtn) autoBtn.hidden = !canAuto;
+
+    const newBtn = $('tableNewBtn');
+    if (newBtn && !newDealArmed) {
+      newBtn.classList.remove('is-armed');
+      newBtn.textContent = t('newRound');
+    }
 
     const evalBtn = $('evalToggleBtn');
     if (evalBtn) evalBtn.setAttribute('aria-pressed', prefs.evalOn ? 'true' : 'false');
@@ -5113,7 +5256,7 @@ const RELEASE = 'v001';
   function renderMobileEvalBar() {
     const bar = $('mobileEvalBar');
     if (!bar) return;
-    if (!prefs.evalOn || !lastEval || state.won) {
+    if ((!prefs.evalOn && !hintHighlight) || !lastEval || state.won) {
       bar.hidden = true;
       return;
     }
@@ -5272,26 +5415,35 @@ const RELEASE = 'v001';
 
       // Hit-test drop target
       const stack = document.elementsFromPoint ? document.elementsFromPoint(ev.clientX, ev.clientY) : [];
+      let attempted = false;
       for (const node of stack) {
         if (node.matches && node.matches('.foundation-slot')) {
+          attempted = true;
           if (commitMove({ from: ds.from, to: { type: 'h' }, count: ds.count })) return;
+          break;
         }
         if (node.matches && node.matches('.freecell-slot')) {
           const idx = Number(node.dataset.freeIndex);
+          attempted = true;
           if (commitMove({ from: ds.from, to: { type: 't', index: idx }, count: ds.count })) return;
+          break;
         }
         if (node.matches && node.matches('.cascade-col')) {
           const idx = Number(node.dataset.col);
+          attempted = true;
           if (commitMove({ from: ds.from, to: { type: 'c', index: idx }, count: ds.count })) return;
+          break;
         }
       }
-      // Fallback: check nearest column horizontally if released slightly inside felt
-      const grid = $('cascadesGrid');
-      if (grid) {
-        const gr = grid.getBoundingClientRect();
-        if (ev.clientY >= gr.top - 12 && ev.clientY <= gr.bottom + 12 && ev.clientX >= gr.left && ev.clientX <= gr.right) {
-          const cIdx = Math.max(0, Math.min(7, Math.floor(((ev.clientX - gr.left) / gr.width) * 8)));
-          commitMove({ from: ds.from, to: { type: 'c', index: cIdx }, count: ds.count });
+      // Fallback: check nearest column horizontally only when no explicit target was hit
+      if (!attempted) {
+        const grid = $('cascadesGrid');
+        if (grid) {
+          const gr = grid.getBoundingClientRect();
+          if (ev.clientY >= gr.top - 12 && ev.clientY <= gr.bottom + 12 && ev.clientX >= gr.left && ev.clientX <= gr.right) {
+            const cIdx = Math.max(0, Math.min(7, Math.floor(((ev.clientX - gr.left) / gr.width) * 8)));
+            commitMove({ from: ds.from, to: { type: 'c', index: cIdx }, count: ds.count });
+          }
         }
       }
     };
@@ -5306,9 +5458,21 @@ const RELEASE = 'v001';
       ? `${location.origin}${location.pathname}`
       : 'https://peterkuo.github.io/freecell/';
     const rCode = Core.encodeRules(state.rules);
-    if (state.puzzleId) return `${base}#puzzle=${encodeURIComponent(state.puzzleId)}&r=${rCode}`;
-    if (state.dailyKey) return `${base}#daily=${state.dailyKey}&r=${rCode}`;
-    return `${base}#deal=${state.seed}&r=${rCode}`;
+    const targetSuffix = state.won
+      ? `&target=${state.moves}.${Math.max(1, Math.floor(state.elapsedSec || 0))}`
+      : '';
+    if (state.puzzleId) return `${base}#puzzle=${encodeURIComponent(state.puzzleId)}${targetSuffix}`;
+    if (state.dailyKey) return `${base}#daily=${state.dailyKey}&r=${rCode}${targetSuffix}`;
+    return `${base}#deal=${state.seed}&r=${rCode}${targetSuffix}`;
+  }
+
+  function parseTargetParam(raw) {
+    if (!raw || !/^\d{1,5}\.\d{1,6}$/.test(raw)) return null;
+    const [mStr, sStr] = raw.split('.');
+    const moves = Number(mStr);
+    const sec = Number(sStr);
+    if (!Number.isInteger(moves) || moves < 1 || !Number.isInteger(sec) || sec < 1) return null;
+    return { moves, sec };
   }
 
   function applyDeepLink(hashStr) {
@@ -5317,22 +5481,26 @@ const RELEASE = 'v001';
     const params = new URLSearchParams(raw);
     const rulesToken = params.get('r');
     const rules = rulesToken ? Core.decodeRules(rulesToken) : prefs.rules;
+    const parsedTarget = parseTargetParam(params.get('target'));
 
     const pz = params.get('puzzle');
     if (pz && Core.getPuzzleById(pz)) {
-      startPuzzleById(pz);
+      challengeTarget = parsedTarget;
+      startPuzzleById(pz, { keepTarget: Boolean(parsedTarget) });
       return true;
     }
     const daily = params.get('daily');
     if (daily && /^\d{8}$/.test(daily)) {
-      startSeedDeal(Core.dailySeedFromKey(daily), rules, daily);
+      challengeTarget = parsedTarget;
+      startSeedDeal(Core.dailySeedFromKey(daily), rules, daily, { keepTarget: Boolean(parsedTarget) });
       return true;
     }
     const deal = params.get('deal');
     if (deal && /^\d+$/.test(deal)) {
       const n = Number(deal);
       if (n >= 1 && n <= Core.MAX_SEED) {
-        startSeedDeal(n, rules, null);
+        challengeTarget = parsedTarget;
+        startSeedDeal(n, rules, null, { keepTarget: Boolean(parsedTarget) });
         return true;
       }
     }
@@ -5367,13 +5535,21 @@ const RELEASE = 'v001';
   function openShareDialog() {
     const url = buildShareUrl();
     const rulesTxt = ruleSummaryText(state.rules);
+    const timeStr = formatTime(state.elapsedSec);
     if (state.puzzleId) {
       const p = Core.getPuzzleById(state.puzzleId);
-      $('shareDesc').textContent = t('shareDescPuzzle', { title: p ? puzzleTitle(p) : state.puzzleId, rules: rulesTxt });
+      const title = p ? puzzleTitle(p) : state.puzzleId;
+      $('shareDesc').textContent = state.won
+        ? t('shareWonPuzzle', { title, moves: state.moves, time: timeStr })
+        : t('shareDescPuzzle', { title, rules: rulesTxt });
     } else if (state.dailyKey) {
-      $('shareDesc').textContent = t('shareDescDaily', { daily: state.dailyKey, seed: state.seed, rules: rulesTxt });
+      $('shareDesc').textContent = state.won
+        ? t('shareWonDaily', { daily: state.dailyKey, seed: state.seed, rules: rulesTxt, moves: state.moves, time: timeStr })
+        : t('shareDescDaily', { daily: state.dailyKey, seed: state.seed, rules: rulesTxt });
     } else {
-      $('shareDesc').textContent = t('shareDescDeal', { seed: state.seed, rules: rulesTxt });
+      $('shareDesc').textContent = state.won
+        ? t('shareWonDeal', { seed: state.seed, rules: rulesTxt, moves: state.moves, time: timeStr })
+        : t('shareDescDeal', { seed: state.seed, rules: rulesTxt });
     }
     $('shareUrlInput').value = url;
     const qrBox = $('shareQrBox');
@@ -5394,9 +5570,7 @@ const RELEASE = 'v001';
     $('rVariant').value = state.rules.variant;
     $('rFreeCells').value = String(state.rules.freeCells);
     $('rSafeAuto').checked = Boolean(state.rules.safeAuto);
-    $('dealJumpInput').value = String(state.seed);
-    $('feltSelect').value = prefs.felt || 'pine';
-    $('fourColorToggle').checked = Boolean(prefs.fourColor);
+    $('dealJumpInput').value = state.puzzleId ? '' : String(state.seed);
     $('modeDialog').showModal();
   }
 
@@ -5481,23 +5655,18 @@ const RELEASE = 'v001';
     }
 
     $('undoBtn').onclick = undoMove;
-    $('tableUndoBtn').onclick = undoMove;
     $('redoBtn').onclick = redoMove;
     $('tableHintBtn').onclick = requestHint;
     $('puzzleHintBtn').onclick = requestHint;
     $('autoCompleteBtn').onclick = runAutoComplete;
-    $('newRoundBtn').onclick = () => startRandomMsDeal(prefs.rules);
-    $('tableNewBtn').onclick = () => startRandomMsDeal(prefs.rules);
+    $('tableNewBtn').onclick = requestNewDeal;
+    $('tableModeBtn').onclick = openModeDialog;
     $('resultNextBtn').onclick = () => startRandomMsDeal(prefs.rules);
     $('resultReplayBtn').onclick = () => {
       if (state.puzzleId) startPuzzleById(state.puzzleId);
       else startSeedDeal(state.seed, state.rules, state.dailyKey);
     };
     $('resultShareBtn').onclick = openShareDialog;
-    $('replayDealBtn').onclick = () => {
-      if (state.puzzleId) startPuzzleById(state.puzzleId);
-      else startSeedDeal(state.seed, state.rules, state.dailyKey);
-    };
     $('dailyBtn').onclick = () => {
       const dk = Core.todayDailyKey();
       startSeedDeal(Core.dailySeedFromKey(dk), prefs.rules, dk);
@@ -5505,6 +5674,15 @@ const RELEASE = 'v001';
     $('modeBtn').onclick = openModeDialog;
     $('ioBtn').onclick = openIoDialog;
     $('puzzleBtn').onclick = openPuzzleDialog;
+    $('capPill').onclick = () => {
+      if (!state) return;
+      const cap = Core.supermoveLimit(state, false);
+      const fc = Core.emptyFreeCellCount(state);
+      const ec = Core.emptyCascadeCount(state);
+      showToast(state.rules.variant === 'eightoff'
+        ? t('capFormulaEightOff', { cap, fc })
+        : t('capFormulaToast', { cap, fc, ec }));
+    };
 
     $('evalToggleBtn').onclick = () => {
       prefs.evalOn = !prefs.evalOn;
@@ -5539,63 +5717,66 @@ const RELEASE = 'v001';
       renderStats();
     };
 
-    // Mode dialog controls
+    // Mode dialog controls (clean separation: random deal / specific seed / #11982 / daily / replay / puzzles)
+    const readModeFormRules = () => Core.normalizeRules({
+      variant: $('rVariant').value,
+      freeCells: Number($('rFreeCells').value),
+      safeAuto: $('rSafeAuto').checked
+    });
     $('applyModeBtn').onclick = () => {
-      const nextRules = Core.normalizeRules({
-        variant: $('rVariant').value,
-        freeCells: Number($('rFreeCells').value),
-        safeAuto: $('rSafeAuto').checked
-      });
+      const nextRules = readModeFormRules();
       prefs.rules = nextRules;
-      prefs.felt = $('feltSelect').value;
-      prefs.fourColor = $('fourColorToggle').checked;
       savePrefs();
       $('modeDialog').close();
-      const targetSeed = Number($('dealJumpInput').value);
-      if (Number.isInteger(targetSeed) && targetSeed >= 1 && targetSeed <= Core.MAX_SEED) {
-        startSeedDeal(targetSeed, nextRules, null);
-      } else {
-        startRandomMsDeal(nextRules);
-      }
+      startRandomMsDeal(nextRules);
     };
     $('dealJumpBtn').onclick = () => {
       const targetSeed = Number($('dealJumpInput').value);
-      const nextRules = Core.normalizeRules({
-        variant: $('rVariant').value,
-        freeCells: Number($('rFreeCells').value),
-        safeAuto: $('rSafeAuto').checked
-      });
+      const nextRules = readModeFormRules();
       prefs.rules = nextRules;
       savePrefs();
       $('modeDialog').close();
-      startSeedDeal(Number.isInteger(targetSeed) && targetSeed >= 1 ? targetSeed : 1, nextRules, null);
+      const clamped = Number.isInteger(targetSeed) && targetSeed >= 1 && targetSeed <= Core.MAX_SEED ? targetSeed : 1;
+      startSeedDeal(clamped, nextRules, null);
     };
     $('jump11982Btn').onclick = () => {
-      $('dealJumpInput').value = '11982';
-      $('rVariant').value = 'freecell';
-      $('rFreeCells').value = '4';
+      const stdRules = Core.normalizeRules({ variant: 'freecell', freeCells: 4, safeAuto: $('rSafeAuto').checked });
+      prefs.rules = stdRules;
+      savePrefs();
+      $('modeDialog').close();
+      startSeedDeal(11982, stdRules, null);
     };
     $('modeDailyBtn').onclick = () => {
+      const nextRules = readModeFormRules();
+      prefs.rules = nextRules;
+      savePrefs();
       const dk = Core.todayDailyKey();
       $('modeDialog').close();
-      startSeedDeal(Core.dailySeedFromKey(dk), prefs.rules, dk);
+      startSeedDeal(Core.dailySeedFromKey(dk), nextRules, dk);
+    };
+    $('modeReplayBtn').onclick = () => {
+      $('modeDialog').close();
+      if (state.puzzleId) startPuzzleById(state.puzzleId);
+      else startSeedDeal(state.seed, state.rules, state.dailyKey);
+    };
+    $('modePuzzleBtn').onclick = () => {
+      $('modeDialog').close();
+      openPuzzleDialog();
     };
 
     const syncFelt = val => {
       prefs.felt = val;
       document.documentElement.dataset.felt = val;
-      for (const id of ['feltSelect', 'helpFeltSelect']) if ($(id)) $(id).value = val;
+      if ($('helpFeltSelect')) $('helpFeltSelect').value = val;
       savePrefs();
     };
     const syncFourColor = val => {
       prefs.fourColor = val;
-      for (const id of ['fourColorToggle', 'helpFourColor']) if ($(id)) $(id).checked = val;
+      if ($('helpFourColor')) $('helpFourColor').checked = val;
       savePrefs();
       renderBoard();
     };
-    $('feltSelect').onchange = e => syncFelt(e.target.value);
     $('helpFeltSelect').onchange = e => syncFelt(e.target.value);
-    $('fourColorToggle').onchange = e => syncFourColor(e.target.checked);
     $('helpFourColor').onchange = e => syncFourColor(e.target.checked);
 
     // Record Save / Load dialog
@@ -5638,7 +5819,11 @@ const RELEASE = 'v001';
     };
 
     // Share dialog actions
-    $('shareCopyLinkBtn').onclick = () => copyText($('shareUrlInput').value);
+    $('shareCopyLinkBtn').onclick = () => {
+      const url = $('shareUrlInput').value;
+      const text = state && state.won ? `${$('shareDesc').textContent}\n${url}` : url;
+      copyText(text);
+    };
     $('shareCopyRecordBtn').onclick = () => {
       const tokens = history.slice(1, histIndex + 1).map(h => h.token).filter(Boolean);
       copyText(Core.exportRecord(state, tokens, { deadlock: lastEval ? lastEval.deadlock : false }));

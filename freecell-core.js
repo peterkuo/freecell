@@ -499,9 +499,14 @@
   function findBestSmartMove(state, from, count) {
     const cnt = count == null ? 1 : count;
     const moves = [];
+    let homeMove = null;
     if (cnt === 1) {
       const mHome = { from, to: { type: 'h' }, count: 1 };
-      if (isMoveLegal(state, mHome)) return mHome;
+      if (isMoveLegal(state, mHome)) {
+        const lead = from.type === 't' ? state.freeCells[from.index] : state.cascades[from.index][state.cascades[from.index].length - 1];
+        if (state.rules.safeAuto || isSafeAutoFoundation(state, lead)) return mHome;
+        homeMove = mHome;
+      }
     }
     // Non-empty cascade destinations (prefer longer destination run / exposing useful card)
     let bestCol = null;
@@ -516,6 +521,7 @@
       if (sc > bestScore) { bestScore = sc; bestCol = mv; }
     }
     if (bestCol) return bestCol;
+    if (homeMove) return homeMove;
 
     // Empty cascade destination
     for (let d = 0; d < 8; d++) {

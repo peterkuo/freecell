@@ -210,8 +210,24 @@ button, select, input, textarea { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 .hud-pill small { color: var(--felt-muted); font-size: 0.68rem; margin-right: 2px; }
+.cap-pill {
+  cursor: pointer;
+  color: inherit;
+}
 .cap-pill strong { color: #f0d076; }
 html[data-felt="linen"] .cap-pill strong { color: #38574a; }
+
+.target-banner {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--felt-chip);
+  border: 1px solid #e6c263;
+  color: var(--felt-ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+  flex-shrink: 0;
+}
 
 .status-banner {
   padding: 5px 10px;
@@ -356,10 +372,6 @@ html[data-felt="linen"] .cascade-col {
 }
 .ccard:active { cursor: grabbing; }
 .ccard.is-dragging, .kcard-btn.is-dragging { opacity: 0.28; }
-.ccard.is-selected .pcard-svg, .kcard-btn.is-selected .pcard-svg {
-  transform: translateY(-2px);
-  filter: drop-shadow(0 0 6px rgba(240, 201, 105, 0.95));
-}
 
 .kcard-btn {
   padding: 0;
@@ -387,18 +399,21 @@ html[data-felt="linen"] .cascade-col {
   pointer-events: none;
 }
 
-/* Bottom Felt Quick Controls */
-.table-bottom-bar {
+/* Auto-Complete Banner & Unified Bottom Felt Controls */
+.auto-complete-row {
   display: flex;
-  align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+.table-bottom-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
   flex-shrink: 0;
-  flex-wrap: nowrap;
 }
 .felt-btn {
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 8px;
   border-radius: 10px;
   border: 1px solid var(--felt-border);
   background: rgba(251, 249, 244, 0.94);
@@ -407,10 +422,18 @@ html[data-felt="linen"] .cascade-col {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   min-width: 0;
 }
 .felt-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.felt-btn.is-armed {
+  background: #b83227;
+  color: #fff6f4;
+  border-color: #f3b5ae;
+}
 .felt-btn.auto-btn {
+  width: min(260px, 100%);
   background: #f0c969;
   color: #232018;
   border-color: #fff2c2;
@@ -459,7 +482,7 @@ html[data-felt="linen"] .cascade-col {
 }
 .side-toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
   flex-shrink: 0;
 }
@@ -549,12 +572,12 @@ html[data-felt="linen"] .cascade-col {
 .card-head h2 { margin: 0; font-size: 0.86rem; font-weight: 700; }
 .head-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 .mini-btn {
-  min-height: 28px;
-  padding: 0 8px;
+  min-height: 32px;
+  padding: 0 10px;
   border-radius: 7px;
   border: 1px solid var(--line);
   background: var(--bg);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -618,7 +641,27 @@ html[data-felt="linen"] .cascade-col {
   color: var(--muted);
 }
 .status-pill.on { background: #d8ebe0; color: #1f4d35; }
-.eval-solver-row { margin-bottom: 8px; font-size: 0.78rem; color: var(--muted); }
+.eval-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.eval-depth-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.eval-depth-row .level-select {
+  height: 32px;
+  min-width: 72px;
+  font-size: 0.8rem;
+}
+.eval-solver-row { margin-bottom: 0; font-size: 0.78rem; color: var(--muted); }
 .eval-body { font-size: 0.8rem; display: flex; flex-direction: column; gap: 7px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary {
@@ -758,6 +801,7 @@ html[data-felt="linen"] .cascade-col {
 .field-check { display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; }
 .switch-row { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; cursor: pointer; }
 .safe-auto-row { margin-top: 8px; }
+.quick-mode-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .deal-jump-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .text-input { height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0 10px; min-width: 0; flex: 1 1 120px; }
 .hint-note { margin: 0; font-size: 0.78rem; color: var(--muted); }
@@ -837,12 +881,12 @@ html[data-felt="linen"] .cascade-col {
 
 /* Mobile <= 959px: Full-Viewport 8-Col FreeCell + 3 Lightweight Tabs (0px horizontal overflow) */
 @media (max-width: 959px) {
-  .topbar { flex-wrap: wrap; padding: 4px 8px 6px; gap: 5px; }
-  .brand-row { width: 100%; justify-content: flex-start; gap: 6px; }
+  .topbar { flex-wrap: wrap; padding: 4px 8px 6px; gap: 4px 6px; }
+  .brand-row { flex: 1 1 auto; justify-content: flex-start; gap: 6px; }
   .app-title { font-size: 1rem; }
-  .top-controls { width: 100%; justify-content: space-between; }
-  .level-select { flex: 0 0 auto; min-width: 70px; }
-  .lang-select { flex: 1 1 auto; min-width: 7.4rem; white-space: nowrap; }
+  .top-controls { flex: 0 0 auto; justify-content: flex-end; gap: 5px; }
+  .lang-select { min-width: 6.4rem; max-width: 9rem; height: 40px; white-space: nowrap; }
+  .icon-btn { width: 40px; height: 40px; min-width: 40px; }
 
   .workspace { grid-template-columns: minmax(0, 1fr); padding: 4px 4px 6px; gap: 0; }
   .pane-side { display: none; }
@@ -874,10 +918,13 @@ html[data-felt="linen"] .cascade-col {
   .cascade-col { border-radius: 5px; min-height: 70px; }
   .hud-group { gap: 3px; }
   .hud-pill { padding: 1px 5px; font-size: 0.68rem; }
-  .felt-btn { min-height: 38px; padding: 0 9px; font-size: 0.78rem; }
+  .table-bottom-bar { gap: 4px; }
+  .felt-btn { min-height: 44px; padding: 0 4px; font-size: 0.74rem; }
+  .mini-btn { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 0.8rem; }
   .rules-grid, .puzzle-list { grid-template-columns: minmax(0, 1fr); }
-  .side-toolbar { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); }
-  .tool-btn { font-size: 0.72rem; padding: 0 4px; }
+  .quick-mode-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .side-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tool-btn { min-height: 44px; font-size: 0.74rem; padding: 0 4px; }
   .app-toast { inset: auto auto 56px 50%; }
 }
 

@@ -67,6 +67,9 @@
   let dragState = null;
   let toastTimer = null;
   let resetStatsArmed = 0;
+  let newDealArmed = 0;
+  let newDealArmTimer = null;
+  let challengeTarget = null; // { moves, sec } parsed from shared victory link
   let lastClickStamp = { id: '', time: 0 };
 
   const $ = id => document.getElementById(id);
@@ -206,10 +209,47 @@
       clearTimeout(toastTimer);
       toastTimer = null;
     }
+    if (newDealArmTimer) {
+      clearTimeout(newDealArmTimer);
+      newDealArmTimer = null;
+    }
     if (window._fcResizeTimer) {
       clearTimeout(window._fcResizeTimer);
       window._fcResizeTimer = null;
     }
+  }
+
+  function disarmNewDeal() {
+    newDealArmed = 0;
+    if (newDealArmTimer) {
+      clearTimeout(newDealArmTimer);
+      newDealArmTimer = null;
+    }
+    const btn = $('tableNewBtn');
+    if (btn) {
+      btn.classList.remove('is-armed');
+      btn.textContent = t('newRound');
+    }
+  }
+
+  function requestNewDeal() {
+    if (state && state.moves > 0 && !state.won) {
+      const now = Date.now();
+      if (now - newDealArmed > 3500) {
+        newDealArmed = now;
+        const btn = $('tableNewBtn');
+        if (btn) {
+          btn.classList.add('is-armed');
+          btn.textContent = t('newRoundConfirmBtn');
+        }
+        clearTimeout(newDealArmTimer);
+        newDealArmTimer = setTimeout(disarmNewDeal, 3500);
+        showToast(t('newRoundConfirm'));
+        return;
+      }
+    }
+    disarmNewDeal();
+    startRandomMsDeal(prefs.rules);
   }
 
   function startClock() {
@@ -231,7 +271,9 @@
     const o = opts || {};
     stopAutoComplete();
     cancelDrag();
+    disarmNewDeal();
     clearHint();
+    if (!o.keepTarget) challengeTarget = null;
     state = Core.cloneState(newState);
     history = [{ state: Core.cloneState(state), move: null, autoMoves: [], token: '' }];
     histIndex = 0;
@@ -243,10 +285,10 @@
     if (prefs.evalOn) runEval();
   }
 
-  function startSeedDeal(seed, rulesOverride, dailyKey) {
+  function startSeedDeal(seed, rulesOverride, dailyKey, opts) {
     const rules = Core.normalizeRules(rulesOverride || prefs.rules);
     const next = Core.createGame({ seed, rules, dailyKey });
-    initGame(next);
+    initGame(next, opts);
   }
 
   function startRandomMsDeal(rulesOverride) {
@@ -263,10 +305,10 @@
     startSeedDeal(seed, r, null);
   }
 
-  function startPuzzleById(id) {
+  function startPuzzleById(id, opts) {
     const pState = Core.loadPuzzle(id);
     if (!pState) return false;
-    initGame(pState);
+    initGame(pState, opts);
     return true;
   }
 
@@ -280,6 +322,7 @@
       return false;
     }
     if (!countedPlay && !state.puzzleId) recordPlayStart();
+    disarmNewDeal();
     clearHint();
 
     // Truncate forward branch when branching from an undone state
@@ -579,14 +622,10 @@
       verEl.textContent = `${RELEASE} by TaiOne`;
     }
 
-    // Sync appearance controls
+    // Sync appearance controls (unified inside Help dialog)
     document.documentElement.dataset.felt = prefs.felt || 'pine';
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      if ($(id)) $(id).value = prefs.felt || 'pine';
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      if ($(id)) $(id).checked = Boolean(prefs.fourColor);
-    }
+    if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt || 'pine';
+    if ($('helpFourColor')) $('helpFourColor').checked = Boolean(prefs.fourColor);
     if ($('allowSolverToggle')) $('allowSolverToggle').checked = Boolean(prefs.allowSolver);
   }
 
@@ -603,6 +642,16 @@
     if ($('hudCap')) $('hudCap').textContent = String(Core.supermoveLimit(state, false));
     if ($('hudTime')) $('hudTime').textContent = formatTime(state.elapsedSec);
 
+    const tb = $('targetBanner');
+    if (tb) {
+      if (challengeTarget && !state.won) {
+        tb.textContent = t('targetBanner', { moves: challengeTarget.moves, time: formatTime(challengeTarget.sec) });
+        tb.hidden = false;
+      } else {
+        tb.hidden = true;
+      }
+    }
+
     const pb = $('puzzleBanner');
     if (pb) {
       const p = state.puzzleId ? Core.getPuzzleById(state.puzzleId) : null;
@@ -617,11 +666,19 @@
     const canUndo = histIndex > 0;
     const canRedo = histIndex < history.length - 1;
     if ($('undoBtn')) $('undoBtn').disabled = !canUndo;
-    if ($('tableUndoBtn')) $('tableUndoBtn').disabled = !canUndo;
     if ($('redoBtn')) $('redoBtn').disabled = !canRedo;
 
+    const canAuto = Core.canAutoComplete(state);
+    const autoRow = $('autoCompleteRow');
     const autoBtn = $('autoCompleteBtn');
-    if (autoBtn) autoBtn.hidden = !Core.canAutoComplete(state);
+    if (autoRow) autoRow.hidden = !canAuto;
+    if (autoBtn) autoBtn.hidden = !canAuto;
+
+    const newBtn = $('tableNewBtn');
+    if (newBtn && !newDealArmed) {
+      newBtn.classList.remove('is-armed');
+      newBtn.textContent = t('newRound');
+    }
 
     const evalBtn = $('evalToggleBtn');
     if (evalBtn) evalBtn.setAttribute('aria-pressed', prefs.evalOn ? 'true' : 'false');
@@ -938,7 +995,7 @@
   function renderMobileEvalBar() {
     const bar = $('mobileEvalBar');
     if (!bar) return;
-    if (!prefs.evalOn || !lastEval || state.won) {
+    if ((!prefs.evalOn && !hintHighlight) || !lastEval || state.won) {
       bar.hidden = true;
       return;
     }
@@ -1097,26 +1154,35 @@
 
       // Hit-test drop target
       const stack = document.elementsFromPoint ? document.elementsFromPoint(ev.clientX, ev.clientY) : [];
+      let attempted = false;
       for (const node of stack) {
         if (node.matches && node.matches('.foundation-slot')) {
+          attempted = true;
           if (commitMove({ from: ds.from, to: { type: 'h' }, count: ds.count })) return;
+          break;
         }
         if (node.matches && node.matches('.freecell-slot')) {
           const idx = Number(node.dataset.freeIndex);
+          attempted = true;
           if (commitMove({ from: ds.from, to: { type: 't', index: idx }, count: ds.count })) return;
+          break;
         }
         if (node.matches && node.matches('.cascade-col')) {
           const idx = Number(node.dataset.col);
+          attempted = true;
           if (commitMove({ from: ds.from, to: { type: 'c', index: idx }, count: ds.count })) return;
+          break;
         }
       }
-      // Fallback: check nearest column horizontally if released slightly inside felt
-      const grid = $('cascadesGrid');
-      if (grid) {
-        const gr = grid.getBoundingClientRect();
-        if (ev.clientY >= gr.top - 12 && ev.clientY <= gr.bottom + 12 && ev.clientX >= gr.left && ev.clientX <= gr.right) {
-          const cIdx = Math.max(0, Math.min(7, Math.floor(((ev.clientX - gr.left) / gr.width) * 8)));
-          commitMove({ from: ds.from, to: { type: 'c', index: cIdx }, count: ds.count });
+      // Fallback: check nearest column horizontally only when no explicit target was hit
+      if (!attempted) {
+        const grid = $('cascadesGrid');
+        if (grid) {
+          const gr = grid.getBoundingClientRect();
+          if (ev.clientY >= gr.top - 12 && ev.clientY <= gr.bottom + 12 && ev.clientX >= gr.left && ev.clientX <= gr.right) {
+            const cIdx = Math.max(0, Math.min(7, Math.floor(((ev.clientX - gr.left) / gr.width) * 8)));
+            commitMove({ from: ds.from, to: { type: 'c', index: cIdx }, count: ds.count });
+          }
         }
       }
     };
@@ -1131,9 +1197,21 @@
       ? `${location.origin}${location.pathname}`
       : 'https://peterkuo.github.io/freecell/';
     const rCode = Core.encodeRules(state.rules);
-    if (state.puzzleId) return `${base}#puzzle=${encodeURIComponent(state.puzzleId)}&r=${rCode}`;
-    if (state.dailyKey) return `${base}#daily=${state.dailyKey}&r=${rCode}`;
-    return `${base}#deal=${state.seed}&r=${rCode}`;
+    const targetSuffix = state.won
+      ? `&target=${state.moves}.${Math.max(1, Math.floor(state.elapsedSec || 0))}`
+      : '';
+    if (state.puzzleId) return `${base}#puzzle=${encodeURIComponent(state.puzzleId)}${targetSuffix}`;
+    if (state.dailyKey) return `${base}#daily=${state.dailyKey}&r=${rCode}${targetSuffix}`;
+    return `${base}#deal=${state.seed}&r=${rCode}${targetSuffix}`;
+  }
+
+  function parseTargetParam(raw) {
+    if (!raw || !/^\d{1,5}\.\d{1,6}$/.test(raw)) return null;
+    const [mStr, sStr] = raw.split('.');
+    const moves = Number(mStr);
+    const sec = Number(sStr);
+    if (!Number.isInteger(moves) || moves < 1 || !Number.isInteger(sec) || sec < 1) return null;
+    return { moves, sec };
   }
 
   function applyDeepLink(hashStr) {
@@ -1142,22 +1220,26 @@
     const params = new URLSearchParams(raw);
     const rulesToken = params.get('r');
     const rules = rulesToken ? Core.decodeRules(rulesToken) : prefs.rules;
+    const parsedTarget = parseTargetParam(params.get('target'));
 
     const pz = params.get('puzzle');
     if (pz && Core.getPuzzleById(pz)) {
-      startPuzzleById(pz);
+      challengeTarget = parsedTarget;
+      startPuzzleById(pz, { keepTarget: Boolean(parsedTarget) });
       return true;
     }
     const daily = params.get('daily');
     if (daily && /^\d{8}$/.test(daily)) {
-      startSeedDeal(Core.dailySeedFromKey(daily), rules, daily);
+      challengeTarget = parsedTarget;
+      startSeedDeal(Core.dailySeedFromKey(daily), rules, daily, { keepTarget: Boolean(parsedTarget) });
       return true;
     }
     const deal = params.get('deal');
     if (deal && /^\d+$/.test(deal)) {
       const n = Number(deal);
       if (n >= 1 && n <= Core.MAX_SEED) {
-        startSeedDeal(n, rules, null);
+        challengeTarget = parsedTarget;
+        startSeedDeal(n, rules, null, { keepTarget: Boolean(parsedTarget) });
         return true;
       }
     }
@@ -1192,13 +1274,21 @@
   function openShareDialog() {
     const url = buildShareUrl();
     const rulesTxt = ruleSummaryText(state.rules);
+    const timeStr = formatTime(state.elapsedSec);
     if (state.puzzleId) {
       const p = Core.getPuzzleById(state.puzzleId);
-      $('shareDesc').textContent = t('shareDescPuzzle', { title: p ? puzzleTitle(p) : state.puzzleId, rules: rulesTxt });
+      const title = p ? puzzleTitle(p) : state.puzzleId;
+      $('shareDesc').textContent = state.won
+        ? t('shareWonPuzzle', { title, moves: state.moves, time: timeStr })
+        : t('shareDescPuzzle', { title, rules: rulesTxt });
     } else if (state.dailyKey) {
-      $('shareDesc').textContent = t('shareDescDaily', { daily: state.dailyKey, seed: state.seed, rules: rulesTxt });
+      $('shareDesc').textContent = state.won
+        ? t('shareWonDaily', { daily: state.dailyKey, seed: state.seed, rules: rulesTxt, moves: state.moves, time: timeStr })
+        : t('shareDescDaily', { daily: state.dailyKey, seed: state.seed, rules: rulesTxt });
     } else {
-      $('shareDesc').textContent = t('shareDescDeal', { seed: state.seed, rules: rulesTxt });
+      $('shareDesc').textContent = state.won
+        ? t('shareWonDeal', { seed: state.seed, rules: rulesTxt, moves: state.moves, time: timeStr })
+        : t('shareDescDeal', { seed: state.seed, rules: rulesTxt });
     }
     $('shareUrlInput').value = url;
     const qrBox = $('shareQrBox');
@@ -1219,9 +1309,7 @@
     $('rVariant').value = state.rules.variant;
     $('rFreeCells').value = String(state.rules.freeCells);
     $('rSafeAuto').checked = Boolean(state.rules.safeAuto);
-    $('dealJumpInput').value = String(state.seed);
-    $('feltSelect').value = prefs.felt || 'pine';
-    $('fourColorToggle').checked = Boolean(prefs.fourColor);
+    $('dealJumpInput').value = state.puzzleId ? '' : String(state.seed);
     $('modeDialog').showModal();
   }
 
@@ -1306,23 +1394,18 @@
     }
 
     $('undoBtn').onclick = undoMove;
-    $('tableUndoBtn').onclick = undoMove;
     $('redoBtn').onclick = redoMove;
     $('tableHintBtn').onclick = requestHint;
     $('puzzleHintBtn').onclick = requestHint;
     $('autoCompleteBtn').onclick = runAutoComplete;
-    $('newRoundBtn').onclick = () => startRandomMsDeal(prefs.rules);
-    $('tableNewBtn').onclick = () => startRandomMsDeal(prefs.rules);
+    $('tableNewBtn').onclick = requestNewDeal;
+    $('tableModeBtn').onclick = openModeDialog;
     $('resultNextBtn').onclick = () => startRandomMsDeal(prefs.rules);
     $('resultReplayBtn').onclick = () => {
       if (state.puzzleId) startPuzzleById(state.puzzleId);
       else startSeedDeal(state.seed, state.rules, state.dailyKey);
     };
     $('resultShareBtn').onclick = openShareDialog;
-    $('replayDealBtn').onclick = () => {
-      if (state.puzzleId) startPuzzleById(state.puzzleId);
-      else startSeedDeal(state.seed, state.rules, state.dailyKey);
-    };
     $('dailyBtn').onclick = () => {
       const dk = Core.todayDailyKey();
       startSeedDeal(Core.dailySeedFromKey(dk), prefs.rules, dk);
@@ -1330,6 +1413,15 @@
     $('modeBtn').onclick = openModeDialog;
     $('ioBtn').onclick = openIoDialog;
     $('puzzleBtn').onclick = openPuzzleDialog;
+    $('capPill').onclick = () => {
+      if (!state) return;
+      const cap = Core.supermoveLimit(state, false);
+      const fc = Core.emptyFreeCellCount(state);
+      const ec = Core.emptyCascadeCount(state);
+      showToast(state.rules.variant === 'eightoff'
+        ? t('capFormulaEightOff', { cap, fc })
+        : t('capFormulaToast', { cap, fc, ec }));
+    };
 
     $('evalToggleBtn').onclick = () => {
       prefs.evalOn = !prefs.evalOn;
@@ -1364,63 +1456,66 @@
       renderStats();
     };
 
-    // Mode dialog controls
+    // Mode dialog controls (clean separation: random deal / specific seed / #11982 / daily / replay / puzzles)
+    const readModeFormRules = () => Core.normalizeRules({
+      variant: $('rVariant').value,
+      freeCells: Number($('rFreeCells').value),
+      safeAuto: $('rSafeAuto').checked
+    });
     $('applyModeBtn').onclick = () => {
-      const nextRules = Core.normalizeRules({
-        variant: $('rVariant').value,
-        freeCells: Number($('rFreeCells').value),
-        safeAuto: $('rSafeAuto').checked
-      });
+      const nextRules = readModeFormRules();
       prefs.rules = nextRules;
-      prefs.felt = $('feltSelect').value;
-      prefs.fourColor = $('fourColorToggle').checked;
       savePrefs();
       $('modeDialog').close();
-      const targetSeed = Number($('dealJumpInput').value);
-      if (Number.isInteger(targetSeed) && targetSeed >= 1 && targetSeed <= Core.MAX_SEED) {
-        startSeedDeal(targetSeed, nextRules, null);
-      } else {
-        startRandomMsDeal(nextRules);
-      }
+      startRandomMsDeal(nextRules);
     };
     $('dealJumpBtn').onclick = () => {
       const targetSeed = Number($('dealJumpInput').value);
-      const nextRules = Core.normalizeRules({
-        variant: $('rVariant').value,
-        freeCells: Number($('rFreeCells').value),
-        safeAuto: $('rSafeAuto').checked
-      });
+      const nextRules = readModeFormRules();
       prefs.rules = nextRules;
       savePrefs();
       $('modeDialog').close();
-      startSeedDeal(Number.isInteger(targetSeed) && targetSeed >= 1 ? targetSeed : 1, nextRules, null);
+      const clamped = Number.isInteger(targetSeed) && targetSeed >= 1 && targetSeed <= Core.MAX_SEED ? targetSeed : 1;
+      startSeedDeal(clamped, nextRules, null);
     };
     $('jump11982Btn').onclick = () => {
-      $('dealJumpInput').value = '11982';
-      $('rVariant').value = 'freecell';
-      $('rFreeCells').value = '4';
+      const stdRules = Core.normalizeRules({ variant: 'freecell', freeCells: 4, safeAuto: $('rSafeAuto').checked });
+      prefs.rules = stdRules;
+      savePrefs();
+      $('modeDialog').close();
+      startSeedDeal(11982, stdRules, null);
     };
     $('modeDailyBtn').onclick = () => {
+      const nextRules = readModeFormRules();
+      prefs.rules = nextRules;
+      savePrefs();
       const dk = Core.todayDailyKey();
       $('modeDialog').close();
-      startSeedDeal(Core.dailySeedFromKey(dk), prefs.rules, dk);
+      startSeedDeal(Core.dailySeedFromKey(dk), nextRules, dk);
+    };
+    $('modeReplayBtn').onclick = () => {
+      $('modeDialog').close();
+      if (state.puzzleId) startPuzzleById(state.puzzleId);
+      else startSeedDeal(state.seed, state.rules, state.dailyKey);
+    };
+    $('modePuzzleBtn').onclick = () => {
+      $('modeDialog').close();
+      openPuzzleDialog();
     };
 
     const syncFelt = val => {
       prefs.felt = val;
       document.documentElement.dataset.felt = val;
-      for (const id of ['feltSelect', 'helpFeltSelect']) if ($(id)) $(id).value = val;
+      if ($('helpFeltSelect')) $('helpFeltSelect').value = val;
       savePrefs();
     };
     const syncFourColor = val => {
       prefs.fourColor = val;
-      for (const id of ['fourColorToggle', 'helpFourColor']) if ($(id)) $(id).checked = val;
+      if ($('helpFourColor')) $('helpFourColor').checked = val;
       savePrefs();
       renderBoard();
     };
-    $('feltSelect').onchange = e => syncFelt(e.target.value);
     $('helpFeltSelect').onchange = e => syncFelt(e.target.value);
-    $('fourColorToggle').onchange = e => syncFourColor(e.target.checked);
     $('helpFourColor').onchange = e => syncFourColor(e.target.checked);
 
     // Record Save / Load dialog
@@ -1463,7 +1558,11 @@
     };
 
     // Share dialog actions
-    $('shareCopyLinkBtn').onclick = () => copyText($('shareUrlInput').value);
+    $('shareCopyLinkBtn').onclick = () => {
+      const url = $('shareUrlInput').value;
+      const text = state && state.won ? `${$('shareDesc').textContent}\n${url}` : url;
+      copyText(text);
+    };
     $('shareCopyRecordBtn').onclick = () => {
       const tokens = history.slice(1, histIndex + 1).map(h => h.token).filter(Boolean);
       copyText(Core.exportRecord(state, tokens, { deadlock: lastEval ? lastEval.deadlock : false }));
