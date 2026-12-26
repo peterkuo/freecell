@@ -290,12 +290,12 @@
 
     if (from.type === 't') {
       if (count !== 1) return false;
-      if (from.index < 0 || from.index >= state.freeCells.length) return false;
+      if (!Number.isInteger(from.index) || from.index < 0 || from.index >= state.freeCells.length) return false;
       const cid = state.freeCells[from.index];
       if (cid === -1) return false;
       movingCards = [cid];
     } else if (from.type === 'c') {
-      if (from.index < 0 || from.index >= 8) return false;
+      if (!Number.isInteger(from.index) || from.index < 0 || from.index >= 8) return false;
       const col = state.cascades[from.index];
       if (count > col.length) return false;
       movingCards = col.slice(col.length - count);
@@ -311,11 +311,11 @@
     }
     if (to.type === 't') {
       if (count !== 1) return false;
-      if (to.index < 0 || to.index >= state.freeCells.length) return false;
+      if (!Number.isInteger(to.index) || to.index < 0 || to.index >= state.freeCells.length) return false;
       return state.freeCells[to.index] === -1;
     }
     if (to.type === 'c') {
-      if (to.index < 0 || to.index >= 8) return false;
+      if (!Number.isInteger(to.index) || to.index < 0 || to.index >= 8) return false;
       const dst = state.cascades[to.index];
       const isEmptyDst = dst.length === 0;
       if (count > supermoveLimit(state, isEmptyDst)) return false;
@@ -895,6 +895,7 @@
         if (moves.some(m => !m)) return { ok: false, error: 'bad-move-syntax' };
       }
     }
+    if (dailyKey && !/^\d{8}$/.test(dailyKey)) return { ok: false, error: 'bad-daily' };
     if (puzzleId && !getPuzzleById(puzzleId)) return { ok: false, error: 'unknown-puzzle' };
     if (!puzzleId && !dailyKey && (!Number.isInteger(deal) || deal < 1)) return { ok: false, error: 'missing-deal' };
     return { ok: true, deal, dailyKey, puzzleId, rules, moves };

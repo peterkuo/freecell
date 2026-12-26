@@ -76,6 +76,23 @@ node tools/catalog.mjs --refresh
   - Gate 6 Kit Verify (`16/16`) + Headless Edge CDP 雙視窗 E2E：**PASS**（`1280×800` `0px`、`390×844` `0px` / 8 列 `45px` / 3 分頁、`#11982` 橫條、MS `#1` 評估 65 步、`pz10` 自動收完 52/52、QR `184×184`、離線 `file://` OK、0 error）
 - **待實機驗收**：iOS Safari / Android Chrome 真機觸控拖曳整疊手感、加入主畫面獨立安裝與更新隔離、發布後線上 Pages 與 GoatCounter 入帳。
 
+## 七點式靜態審查與千局無頭壓測（2026-12-26）
+- 新增 [tools/state-test.mjs](../tools/state-test.mjs)（`import { Invariants, runStressTest } from '../../webapp-kit/tools/shared-invariants.mjs'`），涵蓋 24 種規則組合、微軟編號局、每日挑戰、`#11982`、10 題經典殘局、10% 重複 `reqId` 冪等、10% 舊 `seq` 亂序丟棄、5% `controllerEpoch` 切換、純 JSON 與 `FREECELL-RECORD v1` 序列化往返、52 張牌守恆與每 100 局記憶體穩定。
+- **最小局部 Diff 修復（5 項）**：
+  1. `app.js` `runAutoComplete()`：`safeAuto: true` 時改以視覺動畫逐張飛牌、完成後僅寫入觸發全場安全自動收牌的單一原子 token（修掉匯出牌譜／重整重放報 `illegal-move-at-2`），並補齊 `autoTimer` 競態防護與 `Undo` 取消動畫還原。
+  2. `freecell-core.js`：`isMoveLegal()` 補 `Number.isInteger()` 防 `NaN`/`Infinity`/小數索引拋 `TypeError`；`parseRecord()` 驗證 `Daily:` 須符合 8 碼日期格式（不再靜默回落 `#1`）。
+  3. `app.js`：`storageRead()` 排除 JSON 陣列、`statsMap.buckets` 排除陣列（避免 `JSON.stringify` 靜默遺失統計）、`boot()` 保護 `Array.isArray(saved.tokens)` 與有限數 `elapsedSec`。
+  4. `app.js`：`pointerdown` 補 `!dragState` 單指標鎖、集中式 `cleanup()`（綁定 `pagehide`/`pageshow`）與 `cancelDrag()` 防殘留鬼牌與計時器、雙擊執行後重置 `lastClickStamp` 防三擊誤發、提示高亮補空欄/空格安全判斷。
+  5. `freecell-ai.js` `stateKey()`：4 疊收牌計數改以固定單字元編碼，消除 `[1,11,2,3]` 與 `[11,1,2,3]` 前綴碰撞。
+- **驗收結果**：
+  - `node tools/state-test.mjs`：**PASS: [freecell] 1000 games, 0 errors**
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node --test tools/verify.mjs`：**16/16 PASS**
+  - `stability-lint.mjs`：**0 error(s), 0 warn(s)**
+  - `test-differential.mjs` / `test-properties.mjs` / `test-mutation.mjs` (12/12) / `test-record-share.mjs` / `test-e2e-edge.mjs`：**全過**（`e2e`：`desktop/mobile=0px`、`auto-complete=52/52`、`offline-file=OK`、`errors=0`；初跑一次因 3600ms 等待邊界未完，複跑確認 52/52 0 錯誤）
+- **專案例外備註**：新接龍屬核准之全明牌單人紙牌，略過 P2P 多人與 `sanitizeStateForPlayer`；`docs/REVIEW.md` 維持未追蹤不提交。
+- `[KNOWN_BUGS_CANDIDATE]` [自動收牌與牌譜重放不一致] 啟用 `safeAuto` 時若一鍵 Auto Complete 逐張以 `forceNoAuto: true` 寫入移動 token，匯出牌譜或重整頁面以預設 `safeAuto` 重放會在第一步自動吸走後牌並於後續 token 報 `illegal-move` -> 應在動畫結束後僅提交單一原子觸發 token（中途取消或 Undo 還原 `baseState`），並以無頭壓測覆蓋 `safeAuto: true` 收官牌譜往返。
+
 ## 已知限制與下一步
 - 本機無已發布舊版，因此 `history/index.json` 為 `[]`（符合 R009 首發規則）。
 - `locales.js` 中 15 個非中英文語系目前核心按鈕與更新說明皆已本地化，部分長段落操作說明沿用英文清晰備援（未來 `v002` 可逐語系深化潤飾）。

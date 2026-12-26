@@ -21,7 +21,7 @@
       const raw = localStorage.getItem(key);
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? parsed : fallback;
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
     } catch {
       return fallback;
     }
@@ -52,7 +52,7 @@
   prefs.rules = Core.normalizeRules(prefs.rules);
 
   const statsMap = storageRead(STATS_KEY, { schemaVersion: SCHEMA_VERSION, buckets: {} });
-  if (!statsMap.buckets || typeof statsMap.buckets !== 'object') statsMap.buckets = {};
+  if (!statsMap.buckets || typeof statsMap.buckets !== 'object' || Array.isArray(statsMap.buckets)) statsMap.buckets = {};
 
   let state = null;
   let history = [];       // [{ state, move, autoMoves, token }]
@@ -60,6 +60,7 @@
   let countedWin = false;
   let countedPlay = false;
   let autoTimer = null;
+  let autoBaseState = null;
   let clockTimer = null;
   let hintHighlight = null; // { from, to, count }
   let lastEval = null;
@@ -169,10 +170,45 @@
     saveStats();
   }
 
-  function stopAutoComplete() {
+  function cancelDrag() {
+    if (!dragState) return;
+    dragState = null;
+    const ghost = $('dragGhost');
+    if (ghost) { ghost.hidden = true; ghost.replaceChildren(); }
+    clearDropHighlights();
+    for (const el of document.querySelectorAll('.is-dragging')) el.classList.remove('is-dragging');
+  }
+
+  function stopAutoComplete(restoreBase = true) {
     if (autoTimer) {
       clearTimeout(autoTimer);
       autoTimer = null;
+    }
+    if (autoBaseState) {
+      const base = autoBaseState;
+      autoBaseState = null;
+      if (restoreBase && state && !state.won) {
+        const keepTime = state.elapsedSec || 0;
+        state = Core.cloneState(base);
+        state.elapsedSec = keepTime;
+      }
+    }
+  }
+
+  function cleanup() {
+    stopAutoComplete();
+    cancelDrag();
+    if (clockTimer) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+    }
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    if (window._fcResizeTimer) {
+      clearTimeout(window._fcResizeTimer);
+      window._fcResizeTimer = null;
     }
   }
 
@@ -194,6 +230,7 @@
   function initGame(newState, opts) {
     const o = opts || {};
     stopAutoComplete();
+    cancelDrag();
     clearHint();
     state = Core.cloneState(newState);
     history = [{ state: Core.cloneState(state), move: null, autoMoves: [], token: '' }];
@@ -234,8 +271,9 @@
   }
 
   function commitMove(move, opts) {
-    if (!state || state.won) return false;
     const o = opts || {};
+    if (!state || state.won) return false;
+    if (autoTimer && !o.fromAuto) return false;
     const res = Core.applyMove(state, move, { forceNoAuto: o.forceNoAuto });
     if (!res) {
       explainIllegalMove(move);
@@ -297,7 +335,15 @@
   }
 
   function undoMove() {
+    const wasSweeping = Boolean(autoBaseState);
     stopAutoComplete();
+    cancelDrag();
+    if (wasSweeping) {
+      clearHint();
+      renderAll();
+      if (prefs.evalOn) runEval();
+      return;
+    }
     if (histIndex <= 0) return;
     clearHint();
     const keepTime = state.elapsedSec || 0;
@@ -311,6 +357,7 @@
 
   function redoMove() {
     stopAutoComplete();
+    cancelDrag();
     if (histIndex >= history.length - 1) return;
     clearHint();
     const keepTime = state.elapsedSec || 0;
@@ -324,6 +371,7 @@
 
   function jumpHistory(targetIdx) {
     stopAutoComplete();
+    cancelDrag();
     if (targetIdx < 0 || targetIdx >= history.length || targetIdx === histIndex) return;
     clearHint();
     const keepTime = state.elapsedSec || 0;
@@ -338,6 +386,62 @@
   function runAutoComplete() {
     if (!state || state.won || !Core.canAutoComplete(state)) return;
     stopAutoComplete();
+    cancelDrag();
+
+    // When safeAuto is enabled, a single lowest-rank move deterministically sweeps the board in replayRecord;
+    // animate card-by-card visually without recording incompatible intermediate forceNoAuto tokens.
+    if (state.rules.safeAuto) {
+      const baseState = Core.cloneState(state);
+      const firstMove = Core.findNextAutoCompleteMove(baseState);
+      const sweepRes = firstMove ? Core.applyMove(baseState, firstMove) : null;
+      if (sweepRes && Core.isWon(sweepRes.state)) {
+        autoBaseState = baseState;
+        clearHint();
+        const stepSafe = () => {
+          if (!state || !autoBaseState) {
+            stopAutoComplete(false);
+            return;
+          }
+          const mv = Core.findNextAutoCompleteMove(state);
+          const r = mv ? Core.applyMove(state, mv, { forceNoAuto: true }) : null;
+          if (!r) {
+            stopAutoComplete(true);
+            renderAll();
+            return;
+          }
+          const elapsed = state.elapsedSec || 0;
+          state = r.state;
+          state.elapsedSec = elapsed;
+          state.moves = baseState.moves + 1;
+          if (state.won) {
+            autoTimer = null;
+            autoBaseState = null;
+            if (!countedPlay && !state.puzzleId) recordPlayStart();
+            if (histIndex < history.length - 1) history = history.slice(0, histIndex + 1);
+            state = Core.cloneState(sweepRes.state);
+            state.elapsedSec = elapsed;
+            history.push({
+              state: Core.cloneState(state),
+              move: firstMove,
+              autoMoves: sweepRes.autoMoves,
+              token: Core.formatMoveToken(firstMove)
+            });
+            histIndex = history.length - 1;
+            recordWin();
+            showToast(state.puzzleId ? t('puzzleSolvedToast') : t('autoCompleteDone'));
+            saveGame();
+            renderAll();
+            return;
+          }
+          renderTopMeta();
+          renderBoard();
+          autoTimer = setTimeout(stepSafe, 55);
+        };
+        stepSafe();
+        return;
+      }
+    }
+
     const step = () => {
       if (!state || state.won) {
         stopAutoComplete();
@@ -348,7 +452,7 @@
         stopAutoComplete();
         return;
       }
-      commitMove(mv, { forceNoAuto: true });
+      commitMove(mv, { forceNoAuto: true, fromAuto: true });
       if (state.won) {
         showToast(t('autoCompleteDone'));
         return;
@@ -373,7 +477,7 @@
   }
 
   function requestHint() {
-    if (!state || state.won) return;
+    if (!state || state.won || autoTimer) return;
     const prevMove = history[histIndex]?.move || null;
     const res = AI.evaluateState(state, {
       level: prefs.level,
@@ -394,7 +498,7 @@
   }
 
   function playAiOneStep() {
-    if (!state || state.won) return;
+    if (!state || state.won || autoTimer) return;
     const prevMove = history[histIndex]?.move || null;
     const mv = AI.pickMoveForLevel(state, prefs.level, { lastMove: prevMove });
     if (mv) commitMove(mv);
@@ -636,12 +740,15 @@
       if (!slot) continue;
       slot.replaceChildren();
       slot.classList.toggle('has-cards', state.foundations[s] > 0);
-      slot.classList.toggle('hinted', isSlotHintTarget('h', s) && hintHighlight &&
-        hintHighlight.from && (
-          hintHighlight.from.type === 't'
-            ? Cards.suitOf(state.freeCells[hintHighlight.from.index]) === s
-            : Cards.suitOf(state.cascades[hintHighlight.from.index][state.cascades[hintHighlight.from.index].length - 1]) === s
-        ));
+      let hintSuit = -1;
+      if (isSlotHintTarget('h', s) && hintHighlight && hintHighlight.from) {
+        const hf = hintHighlight.from;
+        const hCid = hf.type === 't'
+          ? state.freeCells[hf.index]
+          : (state.cascades[hf.index] && state.cascades[hf.index][state.cascades[hf.index].length - 1]);
+        if (typeof hCid === 'number' && hCid >= 0) hintSuit = Cards.suitOf(hCid);
+      }
+      slot.classList.toggle('hinted', hintSuit === s);
       if (state.foundations[s] > 0) {
         const topCard = Cards.makeCard(s, state.foundations[s] - 1);
         const div = document.createElement('div');
@@ -872,13 +979,11 @@
     clearDropHighlights();
     const targets = Core.getValidDropTargets(state, from, count);
     if (targets.foundation) {
-      for (let s = 0; s < 4; s++) {
-        const lead = from.type === 't'
-          ? state.freeCells[from.index]
-          : state.cascades[from.index][state.cascades[from.index].length - 1];
-        if (Cards.suitOf(lead) === s) {
-          $(`f${s}`)?.classList.add('drop-valid');
-        }
+      const lead = from.type === 't'
+        ? state.freeCells[from.index]
+        : (state.cascades[from.index] && state.cascades[from.index][state.cascades[from.index].length - 1]);
+      if (typeof lead === 'number' && lead >= 0) {
+        $(`f${Cards.suitOf(lead)}`)?.classList.add('drop-valid');
       }
     }
     for (const idx of targets.freeCells) $(`t${idx}`)?.classList.add('drop-valid');
@@ -888,7 +993,7 @@
   function attachPointerHandlers(btn, from, count) {
     btn.addEventListener('pointerdown', ev => {
       if (ev.button !== 0 && ev.pointerType === 'mouse') return;
-      if (!state || state.won) return;
+      if (!state || state.won || autoTimer || dragState) return;
       ev.preventDefault();
       ev.stopPropagation();
 
@@ -964,7 +1069,7 @@
         const key = `${ds.from.type}${ds.from.index}:${ds.count}`;
         const now = Date.now();
         const isDouble = (lastClickStamp.id === key && now - lastClickStamp.time < 340);
-        lastClickStamp = { id: key, time: now };
+        lastClickStamp = isDouble ? { id: '', time: 0 } : { id: key, time: now };
         if (isDouble && ds.count === 1) {
           const mv = Core.findDoubleClickMove(state, ds.from);
           if (mv && commitMove(mv)) return;
@@ -1398,8 +1503,13 @@
     });
 
     window.addEventListener('resize', () => {
+      cancelDrag();
       clearTimeout(window._fcResizeTimer);
       window._fcResizeTimer = setTimeout(renderBoard, 80);
+    });
+    window.addEventListener('pagehide', cleanup);
+    window.addEventListener('pageshow', ev => {
+      if (ev && ev.persisted && !clockTimer) startClock();
     });
     window.addEventListener('hashchange', () => {
       if (applyDeepLink(location.hash)) showToast(t('dealBadge', { seed: state.seed }));
@@ -1451,15 +1561,16 @@
     if (!applyDeepLink(location.hash)) {
       const saved = storageRead(GAME_KEY, null);
       if (saved && saved.schemaVersion === SCHEMA_VERSION) {
+        const savedTokens = Array.isArray(saved.tokens) ? saved.tokens.filter(x => typeof x === 'string') : [];
         const rec = Core.exportRecord({
           seed: saved.seed || 1,
           dailyKey: saved.dailyKey || null,
           puzzleId: saved.puzzleId || null,
           rules: Core.normalizeRules(saved.rules || prefs.rules),
-          moves: (saved.tokens || []).length,
-          elapsedSec: saved.elapsedSec || 0,
+          moves: savedTokens.length,
+          elapsedSec: Number.isFinite(saved.elapsedSec) ? Math.max(0, saved.elapsedSec) : 0,
           won: false
-        }, saved.tokens || []);
+        }, savedTokens);
         const replayed = Core.replayRecord(rec);
         if (replayed.ok) {
           state = replayed.state;

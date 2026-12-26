@@ -56,8 +56,12 @@
     const fcArr = [];
     for (let i = 0; i < fc.length; i++) if (fc[i] !== -1) fcArr.push(fc[i]);
     fcArr.sort((a, b) => a - b);
-    let key = String(state.foundations[0]) + String(state.foundations[1]) +
-      String(state.foundations[2]) + String(state.foundations[3]) + '|';
+    let key = String.fromCharCode(
+      48 + state.foundations[0],
+      48 + state.foundations[1],
+      48 + state.foundations[2],
+      48 + state.foundations[3]
+    ) + '|';
     for (let i = 0; i < fcArr.length; i++) key += String.fromCharCode(48 + fcArr[i]);
     key += '|';
     const cols = [];
