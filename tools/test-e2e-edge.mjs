@@ -126,26 +126,63 @@ try {
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(800);
 
-  const dInfo = await desk.client.eval(`({
-    lang: document.documentElement.lang,
-    version: document.getElementById('version')?.textContent,
-    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-    hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
-    mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
-    cardSvgs: document.querySelectorAll('#cascadesGrid svg.pcard-svg').length,
-    colCount: document.querySelectorAll('#cascadesGrid .cascade-col').length,
-    freeCells: document.querySelectorAll('#freeCellsGroup .freecell-slot').length,
-    undoText: document.getElementById('undoBtn')?.textContent,
-    fwdText: document.getElementById('redoBtn')?.textContent,
-    moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
-    cap: document.getElementById('hudCap')?.textContent,
-    seed: window.FreeCellApp?.getState()?.seed
-  })`);
+  const dInfo = await desk.client.eval(`(() => {
+    const tableRect = document.querySelector('.pane-table').getBoundingClientRect();
+    const topbarRect = document.querySelector('.topbar').getBoundingClientRect();
+    const col0 = document.getElementById('col0');
+    const col0Rect = col0.getBoundingClientRect();
+    const fc0 = document.getElementById('t0');
+    const evalTag = document.getElementById('evalStatusTag');
+    const hitChecks = [0, 3, 7].map(c => {
+      const cards = document.querySelectorAll('#col' + c + ' .ccard');
+      const last = cards[cards.length - 1];
+      const r = last.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.78);
+      return { col: c, ok: !!hit && (hit === last || last.contains(hit)) };
+    });
+    return {
+      lang: document.documentElement.lang,
+      version: document.getElementById('version')?.textContent,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
+      mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
+      cardSvgs: document.querySelectorAll('#cascadesGrid svg.pcard-svg').length,
+      colCount: document.querySelectorAll('#cascadesGrid .cascade-col').length,
+      freeCells: document.querySelectorAll('#freeCellsGroup .freecell-slot').length,
+      tableTop: Math.round(tableRect.top),
+      topbarTop: Math.round(topbarRect.top),
+      tableRight: Math.round(tableRect.right),
+      topbarLeft: Math.round(topbarRect.left),
+      tableHeight: Math.round(tableRect.height),
+      cardW: Math.round(col0Rect.width),
+      colPtrEvents: getComputedStyle(col0).pointerEvents,
+      emptySlotPtrEvents: getComputedStyle(fc0).pointerEvents,
+      emptySlotZ: getComputedStyle(fc0).zIndex,
+      cardPtrEvents: getComputedStyle(col0.querySelector('.ccard')).pointerEvents,
+      hitChecks,
+      evalTagName: evalTag?.tagName,
+      undoText: document.getElementById('undoBtn')?.textContent,
+      fwdText: document.getElementById('redoBtn')?.textContent,
+      moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
+      cap: document.getElementById('hudCap')?.textContent,
+      seed: window.FreeCellApp?.getState()?.seed
+    };
+  })()`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
-  assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
+  assert.ok(dInfo.overflow <= 0, `Desktop horizontal overflow: ${dInfo.overflow}px`);
   assert.equal(dInfo.hasSide, true, 'Desktop dual-pane missing!');
   assert.equal(dInfo.mobileTabsHidden, true, 'Mobile tabs must be hidden on desktop!');
+  assert.ok(Math.abs(dInfo.tableTop - dInfo.topbarTop) <= 2, `Left table top (${dInfo.tableTop}) must align with right topbar (${dInfo.topbarTop})`);
+  assert.ok(dInfo.tableRight <= dInfo.topbarLeft + 2, `Left table right (${dInfo.tableRight}) must sit left of topbar (${dInfo.topbarLeft})`);
+  assert.ok(dInfo.tableHeight >= 760, `Left table should fill viewport height (got ${dInfo.tableHeight})`);
+  assert.ok(dInfo.cardW >= 90, `Desktop cards should scale generously (got ${dInfo.cardW}px)`);
+  assert.equal(dInfo.colPtrEvents, 'none', 'Outer cascade column must use pointer-events: none');
+  assert.equal(dInfo.emptySlotPtrEvents, 'none', 'Empty free-cell slot must use pointer-events: none');
+  assert.equal(dInfo.emptySlotZ, '0', 'Empty free-cell slot must stay at z-index: 0');
+  assert.equal(dInfo.cardPtrEvents, 'auto', 'Card buttons must use pointer-events: auto');
+  assert.ok(dInfo.hitChecks.every(h => h.ok), `Lower-half hit-test failed: ${JSON.stringify(dInfo.hitChecks)}`);
+  assert.equal(dInfo.evalTagName, 'BUTTON', '#evalStatusTag must be a real <button>, not a <span>');
   assert.equal(dInfo.cardSvgs, 52, 'Initial FreeCell cascades must render all 52 cards');
   assert.equal(dInfo.colCount, 8);
   assert.equal(dInfo.freeCells, 4);
@@ -155,17 +192,77 @@ try {
   assert.doesNotMatch(dInfo.fwdText, /重做/);
   assert.equal(dInfo.moreAppsHref, 'https://peterkuo.github.io/webApps/');
 
-  // Enable Eval ("◎ 評估"), verify L6 solver solves MS #1 and shows estimated min moves + step button
+  // Verify real drag-and-drop from bottom card of col0 onto empty free cell #t0 works with pointer-events: none
+  const dragPts = await desk.client.eval(`(() => {
+    const cards = document.querySelectorAll('#col0 .ccard');
+    const last = cards[cards.length - 1].getBoundingClientRect();
+    const fc0 = document.getElementById('t0').getBoundingClientRect();
+    return {
+      sx: last.left + last.width / 2, sy: last.top + last.height * 0.72,
+      ex: fc0.left + fc0.width / 2, ey: fc0.top + fc0.height / 2
+    };
+  })()`);
+  await desk.client.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dragPts.sx, y: dragPts.sy, button: 'left', clickCount: 1 });
+  await desk.client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: (dragPts.sx + dragPts.ex) / 2, y: (dragPts.sy + dragPts.ey) / 2, button: 'left', buttons: 1 });
+  await desk.client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: dragPts.ex, y: dragPts.ey, button: 'left', buttons: 1 });
+  await desk.client.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dragPts.ex, y: dragPts.ey, button: 'left', clickCount: 1 });
+  await wait(200);
+  const fcHit = await desk.client.eval(`(() => {
+    const st = window.FreeCellApp.getState();
+    const btn = document.querySelector('#t0 .kcard-btn');
+    if (!btn) return { moved: false };
+    const r = btn.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.72);
+    return { moved: st.moves === 1 && st.freeCells[0] !== -1, hitOk: !!hit && (hit === btn || btn.contains(hit)) };
+  })()`);
+  assert.equal(fcHit.moved, true, 'Drag-and-drop to pointer-events:none free cell must succeed');
+  assert.equal(fcHit.hitOk, true, 'Free-cell card lower half must pass elementFromPoint hit-test');
+  await desk.client.eval(`document.getElementById('undoBtn').click()`);
+  await wait(150);
+  assert.equal(await desk.client.eval(`window.FreeCellApp.getState().moves`), 0);
+
+  // Enable Eval ("◎ 評估"), test #evalStatusTag real button toggle off/on, verify L6 solver solves MS #1
   await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
+  await wait(500);
+  const evalOn1 = await desk.client.eval(`({
+    status: window.FreeCellApp.getEval()?.status,
+    est: window.FreeCellApp.getEval()?.estimatedMoves,
+    btns: document.querySelectorAll('#evalBody .eval-move-item').length,
+    hasStep: !!document.querySelector('#evalBody .eval-actions button'),
+    tagPressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'),
+    tagText: document.getElementById('evalStatusTag').textContent
+  })`);
+  assert.equal(evalOn1.status, 'solvable', 'MS #1 must be marked solvable by L6 eval');
+  assert.ok(evalOn1.est > 0 && evalOn1.btns >= 1 && evalOn1.hasStep);
+  assert.equal(evalOn1.tagPressed, 'true');
+  assert.equal(evalOn1.tagText, '分析中');
+
+  // Click #evalStatusTag pill itself to turn eval OFF
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(200);
+  const evalOff = await desk.client.eval(`({
+    btnPressed: document.getElementById('evalToggleBtn').getAttribute('aria-pressed'),
+    tagPressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'),
+    tagText: document.getElementById('evalStatusTag').textContent,
+    hasEmptyPrompt: !!document.querySelector('#evalBody .eval-empty'),
+    evalObj: window.FreeCellApp.getEval()
+  })`);
+  assert.equal(evalOff.btnPressed, 'false');
+  assert.equal(evalOff.tagPressed, 'false');
+  assert.equal(evalOff.tagText, '未開啟');
+  assert.equal(evalOff.hasEmptyPrompt, true, 'Turning off eval via #evalStatusTag must restore off prompt');
+  assert.equal(evalOff.evalObj, null);
+
+  // Click #evalStatusTag pill itself to turn eval back ON
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
   await wait(500);
   const evalInfo = await desk.client.eval(`({
     status: window.FreeCellApp.getEval()?.status,
     est: window.FreeCellApp.getEval()?.estimatedMoves,
-    btns: document.querySelectorAll('#evalBody .eval-move-item').length,
-    hasStep: !!document.querySelector('#evalBody .eval-actions button')
+    tagPressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed')
   })`);
-  assert.equal(evalInfo.status, 'solvable', 'MS #1 must be marked solvable by L6 eval');
-  assert.ok(evalInfo.est > 0 && evalInfo.btns >= 1 && evalInfo.hasStep);
+  assert.equal(evalInfo.status, 'solvable', 'Re-enabling eval via #evalStatusTag must run solver');
+  assert.equal(evalInfo.tagPressed, 'true');
 
   // Execute top recommended move, then test undo -> forward symmetry
   await desk.client.eval(`document.querySelector('#evalBody .eval-move-item').click()`);
@@ -202,11 +299,26 @@ try {
   await wait(250);
   assert.equal(await desk.client.eval(`!document.getElementById('autoCompleteBtn').hidden`), true);
   await desk.client.eval(`document.getElementById('autoCompleteBtn').click()`);
-  await wait(3600);
-  const wonState = await desk.client.eval(`window.FreeCellApp.getState()`);
+  let wonState = null;
+  for (let i = 0; i < 40; i++) {
+    await wait(200);
+    wonState = await desk.client.eval(`window.FreeCellApp.getState()`);
+    if (wonState?.won) break;
+  }
   assert.equal(wonState.won, true, 'Auto Complete must finish pz10-grand-finale');
   assert.equal(wonState.foundations[0] + wonState.foundations[1] + wonState.foundations[2] + wonState.foundations[3], 52);
   assert.equal(await desk.client.eval(`!document.getElementById('roundResult').hidden`), true);
+
+  // Dismiss Victory overlay via × close button and verify it stays dismissed across re-render
+  assert.ok(await desk.client.eval(`!!document.getElementById('resultDismissBtn')`), 'Victory overlay × close button missing');
+  await desk.client.eval(`document.getElementById('resultDismissBtn').click()`);
+  await wait(150);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, 'Victory overlay must close when × is clicked');
+  await desk.client.eval(`document.getElementById('sideTabRecord').click()`);
+  await wait(100);
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(100);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, 'Dismissed victory overlay must stay hidden after re-render');
 
   // Record Export -> Paste Import roundtrip via #ioDialog
   await desk.client.eval(`document.getElementById('ioBtn').click()`);
@@ -250,7 +362,14 @@ try {
   assert.ok((await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`)) <= 0, 'Mobile record tab overflow');
   await mob.client.eval(`document.getElementById('tabEval').click()`);
   await wait(150);
-  assert.ok((await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`)) <= 0, 'Mobile eval tab overflow');
+  const mobEvalCheck = await mob.client.eval(`(() => {
+    const tag = document.getElementById('evalStatusTag');
+    const r = tag.getBoundingClientRect();
+    return { overflow: document.documentElement.scrollWidth - window.innerWidth, h: Math.round(r.height), isBtn: tag.tagName === 'BUTTON' };
+  })()`);
+  assert.ok(mobEvalCheck.overflow <= 0, 'Mobile eval tab overflow');
+  assert.equal(mobEvalCheck.isBtn, true);
+  assert.ok(mobEvalCheck.h >= 44, `Mobile #evalStatusTag tap target too short: ${mobEvalCheck.h}px`);
   await mob.client.eval(`document.getElementById('tabTable').click()`);
   await wait(150);
   assert.equal(await mob.client.eval(`document.querySelectorAll('#cascadesGrid svg.pcard-svg').length`), 52);
@@ -261,10 +380,12 @@ try {
   watchErrors(off.client, 'offline');
   await wait(500);
   assert.equal(await off.client.eval(`document.querySelectorAll('#cascadesGrid svg.pcard-svg').length`), 52);
+  assert.equal(await off.client.eval(`document.getElementById('evalStatusTag')?.tagName`), 'BUTTON');
+  assert.equal(await off.client.eval(`!!document.getElementById('resultDismissBtn')`), true);
   assert.equal(await off.client.eval(`document.getElementById('moreAppsLink')?.getAttribute('href')`), 'https://peterkuo.github.io/webApps/');
 
   assert.equal(errors.length, 0, 'Browser errors:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mInfo.overflowTable}px (8cols=${mInfo.colWidths[0]}px, 3tabs), #11982=banner, eval-MS1=${evalInfo.est}m, auto-complete=52/52, qr-svg=${qrCheck.w}x${qrCheck.h}, undo/fwd/io/deeplink=OK, offline-file=OK, errors=0`);
+  console.log(`PASS e2e-edge: desktop(1280x800)=${dInfo.overflow}px (top=${dInfo.tableTop}/${dInfo.topbarTop}, h=${dInfo.tableHeight}, cardW=${dInfo.cardW}px, hitTest=OK, dragDrop=OK), evalToggleBtn=OK, dismissX=OK, mobile(390x844)=${mInfo.overflowTable}px (8cols=${mInfo.colWidths[0]}px, 3tabs), #11982=banner, eval-MS1=${evalInfo.est}m, auto-complete=52/52, qr-svg=${qrCheck.w}x${qrCheck.h}, undo/fwd/io/deeplink=OK, offline-file=OK, errors=0`);
   desk.client.close(); dl.client.close(); mob.client.close(); off.client.close();
 } catch (err) {
   console.error('FAIL e2e-edge:', err?.stack || err);

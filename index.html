@@ -121,6 +121,7 @@
           <!-- Victory Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultDismissBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title" data-text="wonTitle">Congratulations!</h2>
               <p id="resultSub" class="result-sub"></p>
               <div class="result-actions">
@@ -179,7 +180,7 @@
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill" data-text="evalOff">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill status-toggle-btn" aria-pressed="false" data-text="evalOff">Off</button>
           </div>
           <div class="eval-controls">
             <label class="eval-depth-row">

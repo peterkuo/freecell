@@ -70,6 +70,7 @@
   let newDealArmed = 0;
   let newDealArmTimer = null;
   let challengeTarget = null; // { moves, sec } parsed from shared victory link
+  let resultDismissed = false;
   let lastClickStamp = { id: '', time: 0 };
 
   const $ = id => document.getElementById(id);
@@ -273,6 +274,7 @@
     cancelDrag();
     disarmNewDeal();
     clearHint();
+    resultDismissed = false;
     if (!o.keepTarget) challengeTarget = null;
     state = Core.cloneState(newState);
     history = [{ state: Core.cloneState(state), move: null, autoMoves: [], token: '' }];
@@ -343,6 +345,7 @@
 
     if (state.won) {
       stopAutoComplete();
+      resultDismissed = false;
       recordWin();
       showToast(state.puzzleId ? t('puzzleSolvedToast') : t('wonTitle'));
     }
@@ -389,6 +392,7 @@
     }
     if (histIndex <= 0) return;
     clearHint();
+    resultDismissed = false;
     const keepTime = state.elapsedSec || 0;
     histIndex -= 1;
     state = Core.cloneState(history[histIndex].state);
@@ -470,6 +474,7 @@
               token: Core.formatMoveToken(firstMove)
             });
             histIndex = history.length - 1;
+            resultDismissed = false;
             recordWin();
             showToast(state.puzzleId ? t('puzzleSolvedToast') : t('autoCompleteDone'));
             saveGame();
@@ -685,7 +690,7 @@
 
     const resOverlay = $('roundResult');
     if (resOverlay) {
-      resOverlay.hidden = !state.won;
+      resOverlay.hidden = !state.won || resultDismissed;
       if (state.won) {
         $('resultSub').textContent = state.puzzleId
           ? t('wonPuzzleSub', { moves: state.moves, time: formatTime(state.elapsedSec) })
@@ -748,7 +753,7 @@
   function computeOverlapPx(colLen, colHeight, cardWidth) {
     const cardHeight = cardWidth * (100 / 70);
     const mobile = window.innerWidth <= 959;
-    const preferred = mobile ? Math.max(22, Math.min(27, cardHeight * 0.41)) : Math.max(26, Math.min(34, cardHeight * 0.31));
+    const preferred = mobile ? Math.max(22, Math.min(27, cardHeight * 0.41)) : Math.max(26, Math.min(40, cardHeight * 0.32));
     if (colLen <= 1 || colHeight <= cardHeight + 4) return preferred;
     const maxAllowed = (colHeight - cardHeight - 4) / (colLen - 1);
     return Math.max(15, Math.min(preferred, maxAllowed));
@@ -902,6 +907,7 @@
     if (!tag || !body) return;
     tag.textContent = prefs.evalOn ? t('evalOn') : t('evalOff');
     tag.classList.toggle('on', Boolean(prefs.evalOn));
+    tag.setAttribute('aria-pressed', prefs.evalOn ? 'true' : 'false');
 
     body.replaceChildren();
     if (!prefs.evalOn && !lastEval) {
@@ -1152,26 +1158,36 @@
         return;
       }
 
-      // Hit-test drop target
-      const stack = document.elementsFromPoint ? document.elementsFromPoint(ev.clientX, ev.clientY) : [];
+      // Hit-test drop target via bounding rects so outer/empty slots stay pointer-events: none
+      const hitInRect = (el, x, y) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      };
       let attempted = false;
-      for (const node of stack) {
-        if (node.matches && node.matches('.foundation-slot')) {
+      for (let s = 0; s < 4; s++) {
+        if (hitInRect($(`f${s}`), ev.clientX, ev.clientY)) {
           attempted = true;
           if (commitMove({ from: ds.from, to: { type: 'h' }, count: ds.count })) return;
           break;
         }
-        if (node.matches && node.matches('.freecell-slot')) {
-          const idx = Number(node.dataset.freeIndex);
-          attempted = true;
-          if (commitMove({ from: ds.from, to: { type: 't', index: idx }, count: ds.count })) return;
-          break;
+      }
+      if (!attempted) {
+        for (let i = 0; i < state.freeCells.length; i++) {
+          if (hitInRect($(`t${i}`), ev.clientX, ev.clientY)) {
+            attempted = true;
+            if (commitMove({ from: ds.from, to: { type: 't', index: i }, count: ds.count })) return;
+            break;
+          }
         }
-        if (node.matches && node.matches('.cascade-col')) {
-          const idx = Number(node.dataset.col);
-          attempted = true;
-          if (commitMove({ from: ds.from, to: { type: 'c', index: idx }, count: ds.count })) return;
-          break;
+      }
+      if (!attempted) {
+        for (let c = 0; c < 8; c++) {
+          if (hitInRect($(`col${c}`), ev.clientX, ev.clientY)) {
+            attempted = true;
+            if (commitMove({ from: ds.from, to: { type: 'c', index: c }, count: ds.count })) return;
+            break;
+          }
         }
       }
       // Fallback: check nearest column horizontally only when no explicit target was hit
@@ -1406,6 +1422,10 @@
       else startSeedDeal(state.seed, state.rules, state.dailyKey);
     };
     $('resultShareBtn').onclick = openShareDialog;
+    $('resultDismissBtn').onclick = () => {
+      resultDismissed = true;
+      if ($('roundResult')) $('roundResult').hidden = true;
+    };
     $('dailyBtn').onclick = () => {
       const dk = Core.todayDailyKey();
       startSeedDeal(Core.dailySeedFromKey(dk), prefs.rules, dk);
@@ -1423,20 +1443,24 @@
         : t('capFormulaToast', { cap, fc, ec }));
     };
 
-    $('evalToggleBtn').onclick = () => {
+    const toggleEval = () => {
       prefs.evalOn = !prefs.evalOn;
       savePrefs();
       if (prefs.evalOn) {
         switchSideTab('eval');
         runEval();
       } else {
+        lastEval = null;
         clearHint();
         renderBoard();
+        renderStatusBanner();
         renderEvalPanel();
         renderMobileEvalBar();
       }
       renderTopMeta();
     };
+    $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('allowSolverToggle').onchange = ev => {
       prefs.allowSolver = ev.target.checked;
       savePrefs();
@@ -1540,6 +1564,7 @@
       }
       stopAutoComplete();
       clearHint();
+      resultDismissed = false;
       state = res.state;
       history = res.history.map((h, i) => ({
         state: Core.cloneState(h.state),
@@ -1586,7 +1611,13 @@
       const tag = ev.target && ev.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (ev.key === 'Escape') {
-        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        const openDialogs = document.querySelectorAll('dialog[open]');
+        if (openDialogs.length > 0) {
+          for (const d of openDialogs) d.close();
+        } else if ($('roundResult') && !$('roundResult').hidden) {
+          resultDismissed = true;
+          $('roundResult').hidden = true;
+        }
         return;
       }
       if (ev.key === '?' && !ev.ctrlKey && !ev.metaKey) {

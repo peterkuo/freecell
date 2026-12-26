@@ -107,6 +107,17 @@ node tools/catalog.mjs --refresh
   - `test-e2e-edge.mjs`：**PASS**（`desktop(1280x800)=0px`、`mobile(390x844)=0px`、`8cols=45px`、`auto-complete=52/52`、`offline-file=OK`、`errors=0`）
   - `stability-smoke.mjs freecell`：**5/5 gates PASS**
 
+## 版面規範對齊修正（POKER-GAME-SPEC.md，2026-12-27）
+- **對齊項目（單人紙牌略過多人座位方位標示）**：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**（`style.css`、`app.js`）：比照 `tripeaks-solitaire` 以 CSS Grid＋`.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方（零重複 DOM id、不影響手機頂列），左側牌桌從頂到底滿屏（`1280×800` 實測 `top=10/10`、`h=782px`）；放寬 `.pile-slot` 桌機 `max-height: clamp(118px, 20dvh, 168px)` 避免擠壓並調整桌機堆疊間距上限至 `40px`，牌寬自適應達 `104px`。
+  2. **疊牌與空槽零遮擋＋Hit-Test**（`style.css`、`app.js`、`tools/test-e2e-edge.mjs`）：`.pile-slot` 與 `.cascade-col` 外層容器及空槽改設 `pointer-events: none`（空槽同步 `z-index: 0`），僅牌按鈕設 `pointer-events: auto`；拖放判定改以 `getBoundingClientRect()` 進行，確保空槽不遮擋點擊且拖放至暫存格／收牌堆／空欄皆精準命中。
+  3. **消滅偽按鈕與結算彈窗 `×` 關閉鍵**（`index.html`、`style.css`、`app.js`）：`#evalStatusTag` 由 `<span>` 改為真正可切換評估開關的 `<button>`（同步 `aria-pressed`、文字與清除殘留分析，手機觸控高 `>= 44px`）；`#roundResult` 補右上角低調 `#resultDismissBtn`（`×`，支援 `Escape` 關閉並維持 `resultDismissed` 狀態供檢視牌面），並提高覆蓋層 `z-index: 30`。
+- **驗收結果**：
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node --test tools/verify.mjs`：**16/16 PASS**
+  - `stability-lint.mjs freecell`：**0 error(s), 0 warn(s)**
+  - `node tools/test-e2e-edge.mjs`：**PASS**（`desktop(1280x800)=0px (top=10/10, h=782, cardW=104px, hitTest=OK, dragDrop=OK)`、`evalToggleBtn=OK`、`dismissX=OK`、`mobile(390x844)=0px (8cols=45px, 3tabs)`、`auto-complete=52/52`、`offline-file=OK`、`errors=0`）
+
 ## 已知限制與下一步
 - 本機無已發布舊版，因此 `history/index.json` 為 `[]`（符合 R009 首發規則）。
 - `locales.js` 中 15 個非中英文語系目前核心按鈕與更新說明皆已本地化，部分長段落操作說明沿用英文清晰備援（未來 `v002` 可逐語系深化潤飾）。
