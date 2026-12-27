@@ -107,6 +107,15 @@
     dealJumpLabel: 'Microsoft Deal #1–#32000 (or seed)',
     dealJumpBtn: 'Go',
     appearance: 'Appearance',
+    languageLabel: 'Language',
+    shellTheme: 'Background & panel eye-care tint',
+    shellWarm: 'Warm Cream',
+    shellParchment: 'Soft Parchment',
+    shellMoss: 'Forest Mist',
+    shellStone: 'Stone Gray',
+    shellPineDark: 'Pine Ink',
+    shellWalnut: 'Walnut Dark',
+    shellCustom: 'Custom color',
     feltTheme: 'Table felt',
     feltPine: 'Pine Green',
     feltLinen: 'Warm Linen',
@@ -264,6 +273,15 @@
     dealJumpLabel: '經典編號局 #1–#32000（或種子）',
     dealJumpBtn: '開局',
     appearance: '外觀偏好',
+    languageLabel: '語言',
+    shellTheme: '背景與功能區護眼配色',
+    shellWarm: '暖米白',
+    shellParchment: '柔暖羊皮紙',
+    shellMoss: '森霧淺綠',
+    shellStone: '霧石淺灰',
+    shellPineDark: '松林深墨',
+    shellWalnut: '胡桃暗木',
+    shellCustom: '自訂色票',
     feltTheme: '護眼桌布',
     feltPine: '深松綠絨布',
     feltLinen: '暖麻米',
@@ -418,6 +436,15 @@
     dealJumpLabel: '经典编号局 #1–#32000（或种子）',
     dealJumpBtn: '开局',
     appearance: '外观偏好',
+    languageLabel: '语言',
+    shellTheme: '背景与功能区护眼配色',
+    shellWarm: '暖米白',
+    shellParchment: '柔暖羊皮纸',
+    shellMoss: '森雾浅绿',
+    shellStone: '雾石浅灰',
+    shellPineDark: '松林深墨',
+    shellWalnut: '胡桃暗木',
+    shellCustom: '自定义色板',
     feltTheme: '护眼桌布',
     feltPine: '深松绿绒布',
     feltLinen: '暖麻米',
@@ -500,6 +527,7 @@
     'zh-TW': zhTW,
     'zh-CN': zhCN,
     ja: makePack({
+      languageLabel: '言語', shellTheme: '背景・パネルの目に優しい配色', shellWarm: 'ウォームクリーム', shellParchment: 'ソフトパーチメント', shellMoss: 'フォレストミスト', shellStone: 'ストーングレー', shellPineDark: 'パインインク', shellWalnut: 'ウォールナット暗木', shellCustom: 'カスタム色',
       appTitle: 'フリーセル', autoLang: '自動検出', help: 'ヘルプ', share: '共有', cancel: 'キャンセル',
       copy: 'コピー', copyLink: 'リンクをコピー', copyRecord: '棋譜をコピー', undo: '↶ 戻す', forward: '↷ 進む',
       evalBtn: '◎ 評価', evalHintBtn: 'ヒント', newRound: '↺ 新規', modeMenu: '☰ 設定',
@@ -514,6 +542,7 @@
       moreApps: 'TaiOne の他のアプリを見る ↗'
     }),
     ko: makePack({
+      languageLabel: '언어', shellTheme: '배경 및 패널 눈 보호 색상', shellWarm: '웜 크림', shellParchment: '소프트 양피지', shellMoss: '포레스트 미스트', shellStone: '스톤 그레이', shellPineDark: '파인 잉크', shellWalnut: '월넛 다크', shellCustom: '사용자 지정 색상',
       appTitle: '프리셀', autoLang: '자동 감지', help: '도움말', share: '공유', cancel: '취소',
       copy: '복사', copyLink: '링크 복사', copyRecord: '기록 복사', undo: '↶ 무르기', forward: '↷ 앞으로',
       evalBtn: '◎ 평가', evalHintBtn: '힌트', newRound: '↺ 새 게임', modeMenu: '☰ 모드',
@@ -528,6 +557,7 @@
       moreApps: 'TaiOne의 다른 앱 보기 ↗'
     }),
     es: makePack({
+      languageLabel: 'Idioma', shellTheme: 'Tono suave para fondo y paneles', shellWarm: 'Crema cálido', shellParchment: 'Pergamino suave', shellMoss: 'Niebla bosque', shellStone: 'Gris piedra', shellPineDark: 'Tinta pino', shellWalnut: 'Nogal oscuro', shellCustom: 'Color personalizado',
       appTitle: 'Carta Blanca', autoLang: 'Automático', help: 'Ayuda', share: 'Compartir', cancel: 'Cancelar',
       copy: 'Copiar', copyLink: 'Copiar enlace', undo: '↶ Deshacer', forward: '↷ Avanzar',
       evalBtn: '◎ Eval', evalHintBtn: 'Pista', newRound: '↺ Nueva', modeMenu: '☰ Modo',
@@ -540,6 +570,7 @@
       moreApps: 'Ver otras apps de TaiOne ↗'
     }),
     pt: makePack({
+      languageLabel: 'Idioma', shellTheme: 'Tom confortável de fundo e painéis', shellWarm: 'Creme quente', shellParchment: 'Pergaminho suave', shellMoss: 'Névoa floresta', shellStone: 'Cinza pedra', shellPineDark: 'Tinta pinho', shellWalnut: 'Nogueira escura', shellCustom: 'Cor personalizada',
       appTitle: 'FreeCell Paciência', autoLang: 'Automático', help: 'Ajuda', share: 'Compartilhar', cancel: 'Cancelar',
       copy: 'Copiar', copyLink: 'Copiar link', undo: '↶ Desfazer', forward: '↷ Avançar',
       evalBtn: '◎ Aval.', evalHintBtn: 'Dica', newRound: '↺ Novo', modeMenu: '☰ Modo',
@@ -552,6 +583,7 @@
       moreApps: 'Ver outros apps de TaiOne ↗'
     }),
     fr: makePack({
+      languageLabel: 'Langue', shellTheme: 'Teinte douce fond et panneaux', shellWarm: 'Crème chaude', shellParchment: 'Parchemin doux', shellMoss: 'Brume forêt', shellStone: 'Gris pierre', shellPineDark: 'Encre pin', shellWalnut: 'Noyer sombre', shellCustom: 'Couleur personnalisée',
       appTitle: 'FreeCell Solitaire', autoLang: 'Auto', help: 'Aide', share: 'Partager', cancel: 'Annuler',
       copy: 'Copier', copyLink: 'Copier le lien', undo: '↶ Annuler', forward: '↷ Avancer',
       evalBtn: '◎ Éval.', evalHintBtn: 'Indice', newRound: '↺ Nouveau', modeMenu: '☰ Mode',
@@ -564,6 +596,7 @@
       moreApps: 'Découvrir les autres apps de TaiOne ↗'
     }),
     de: makePack({
+      languageLabel: 'Sprache', shellTheme: 'Augenschonender Hintergrund & Panels', shellWarm: 'Warmcreme', shellParchment: 'Sanftes Pergament', shellMoss: 'Waldnebel', shellStone: 'Steingrau', shellPineDark: 'Kieferntinte', shellWalnut: 'Dunkelwalnuss', shellCustom: 'Eigene Farbe',
       appTitle: 'FreeCell Solitär', autoLang: 'Automatisch', help: 'Hilfe', share: 'Teilen', cancel: 'Abbrechen',
       copy: 'Kopieren', copyLink: 'Link kopieren', undo: '↶ Zurück', forward: '↷ Vorwärts',
       evalBtn: '◎ Analyse', evalHintBtn: 'Tipp', newRound: '↺ Neu', modeMenu: '☰ Modus',
@@ -576,6 +609,7 @@
       moreApps: 'Weitere Apps von TaiOne entdecken ↗'
     }),
     it: makePack({
+      languageLabel: 'Lingua', shellTheme: 'Tinta riposante sfondo e pannelli', shellWarm: 'Crema caldo', shellParchment: 'Pergamena morbida', shellMoss: 'Nebbia bosco', shellStone: 'Grigio pietra', shellPineDark: 'Inchiostro pino', shellWalnut: 'Noce scuro', shellCustom: 'Colore personalizzato',
       appTitle: 'FreeCell Solitario', autoLang: 'Automatico', help: 'Aiuto', share: 'Condividi', cancel: 'Annulla',
       copy: 'Copia', copyLink: 'Copia link', undo: '↶ Annulla', forward: '↷ Avanti',
       evalBtn: '◎ Eval', evalHintBtn: 'Aiuto', newRound: '↺ Nuova', modeMenu: '☰ Modo',
@@ -588,6 +622,7 @@
       moreApps: 'Scopri altre app di TaiOne ↗'
     }),
     ru: makePack({
+      languageLabel: 'Язык', shellTheme: 'Мягкая палитра фона и панелей', shellWarm: 'Тёплый крем', shellParchment: 'Мягкий пергамент', shellMoss: 'Лесной туман', shellStone: 'Каменно-серый', shellPineDark: 'Хвойная тьма', shellWalnut: 'Тёмный орех', shellCustom: 'Свой цвет',
       appTitle: 'Свободная ячейка', autoLang: 'Авто', help: 'Справка', share: 'Поделиться', cancel: 'Отмена',
       copy: 'Копировать', copyLink: 'Копировать ссылку', undo: '↶ Назад', forward: '↷ Вперёд',
       evalBtn: '◎ Оценка', evalHintBtn: 'Подсказка', newRound: '↺ Новая', modeMenu: '☰ Режим',
@@ -600,6 +635,7 @@
       moreApps: 'Другие приложения TaiOne ↗'
     }),
     tr: makePack({
+      languageLabel: 'Dil', shellTheme: 'Göz dostu arka plan ve panel tonu', shellWarm: 'Sıcak Krem', shellParchment: 'Yumuşak Parşömen', shellMoss: 'Orman Sisi', shellStone: 'Taş Grisi', shellPineDark: 'Çam Mürekkebi', shellWalnut: 'Koyu Ceviz', shellCustom: 'Özel renk',
       appTitle: 'FreeCell Oyunu', autoLang: 'Otomatik', help: 'Yardım', share: 'Paylaş', cancel: 'İptal',
       copy: 'Kopyala', copyLink: 'Bağlantıyı kopyala', undo: '↶ Geri', forward: '↷ İleri',
       evalBtn: '◎ Analiz', evalHintBtn: 'İpucu', newRound: '↺ Yeni', modeMenu: '☰ Mod',
@@ -612,6 +648,7 @@
       moreApps: 'TaiOne’ın diğer uygulamaları ↗'
     }),
     ar: makePack({
+      languageLabel: 'اللغة', shellTheme: 'تدرج مريح للخلفية واللوحات', shellWarm: 'كريمي دافئ', shellParchment: 'رق ناعم', shellMoss: 'ضباب الغابة', shellStone: 'رمادي حجري', shellPineDark: 'حبر الصنوبر', shellWalnut: 'جوز داكن', shellCustom: 'لون مخصص',
       appTitle: 'فري سيل', autoLang: 'تلقائي', help: 'مساعدة', share: 'مشاركة', cancel: 'إلغاء',
       copy: 'نسخ', copyLink: 'نسخ الرابط', undo: '↶ تراجع', forward: '↷ تقدم',
       evalBtn: '◎ تقييم', evalHintBtn: 'تلميح', newRound: '↺ جديد', modeMenu: '☰ الوضع',
@@ -624,6 +661,7 @@
       moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗'
     }),
     hi: makePack({
+      languageLabel: 'भाषा', shellTheme: 'आँखों के लिए आरामदेह पृष्ठभूमि रंग', shellWarm: 'वॉर्म क्रीम', shellParchment: 'सॉफ़्ट पार्चमेंट', shellMoss: 'फ़ॉरेस्ट मिस्ट', shellStone: 'स्टोन ग्रे', shellPineDark: 'पाइन इंक', shellWalnut: 'डार्क वॉलनट', shellCustom: 'कस्टम रंग',
       appTitle: 'फ्रीसेल', autoLang: 'स्वतः', help: 'सहायता', share: 'साझा करें', cancel: 'रद्द करें',
       copy: 'कॉपी', copyLink: 'लिंक कॉपी करें', undo: '↶ पूर्ववत', forward: '↷ आगे',
       evalBtn: '◎ मूल्यांकन', evalHintBtn: 'संकेत', newRound: '↺ नया', modeMenu: '☰ मोड',
@@ -636,6 +674,7 @@
       moreApps: 'TaiOne के अन्य ऐप देखें ↗'
     }),
     bn: makePack({
+      languageLabel: 'ভাষা', shellTheme: 'চোখ-আরামদায়ক পটভূমি ও প্যানেল রং', shellWarm: 'ওয়ার্ম ক্রিম', shellParchment: 'সফট পার্চমেন্ট', shellMoss: 'ফরেস্ট মিস্ট', shellStone: 'স্টোন গ্রে', shellPineDark: 'পাইন ইঙ্ক', shellWalnut: 'ডার্ক ওয়ালনাট', shellCustom: 'কাস্টম রং',
       appTitle: 'ফ্রিসেল', autoLang: 'স্বয়ংক্রিয়', help: 'সাহায্য', share: 'শেয়ার', cancel: 'বাতিল',
       copy: 'কপি', copyLink: 'লিঙ্ক কপি করুন', undo: '↶ পূর্বাবস্থা', forward: '↷ এগিয়ে',
       evalBtn: '◎ মূল্যায়ন', evalHintBtn: 'ইঙ্গিত', newRound: '↺ নতুন', modeMenu: '☰ মোড',
@@ -648,6 +687,7 @@
       moreApps: 'TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗'
     }),
     id: makePack({
+      languageLabel: 'Bahasa', shellTheme: 'Warna latar & panel ramah mata', shellWarm: 'Krem Hangat', shellParchment: 'Perkamen Lembut', shellMoss: 'Kabut Hutan', shellStone: 'Abu Batu', shellPineDark: 'Tinta Pinus', shellWalnut: 'Kenari Gelap', shellCustom: 'Warna kustom',
       appTitle: 'FreeCell Klasik', autoLang: 'Otomatis', help: 'Bantuan', share: 'Bagikan', cancel: 'Batal',
       copy: 'Salin', copyLink: 'Salin tautan', undo: '↶ Urung', forward: '↷ Maju',
       evalBtn: '◎ Eval', evalHintBtn: 'Petunjuk', newRound: '↺ Baru', modeMenu: '☰ Mode',
@@ -660,6 +700,7 @@
       moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗'
     }),
     vi: makePack({
+      languageLabel: 'Ngôn ngữ', shellTheme: 'Tông màu dịu mắt nền & bảng điều khiển', shellWarm: 'Kem ấm', shellParchment: 'Giấy da dịu', shellMoss: 'Sương rừng', shellStone: 'Xám đá', shellPineDark: 'Mực thông', shellWalnut: 'Óc chó tối', shellCustom: 'Màu tùy chỉnh',
       appTitle: 'FreeCell Cổ điển', autoLang: 'Tự động', help: 'Trợ giúp', share: 'Chia sẻ', cancel: 'Hủy',
       copy: 'Sao chép', copyLink: 'Sao chép liên kết', undo: '↶ Hoàn tác', forward: '↷ Tiến',
       evalBtn: '◎ Đánh giá', evalHintBtn: 'Gợi ý', newRound: '↺ Mới', modeMenu: '☰ Chế độ',
@@ -672,6 +713,7 @@
       moreApps: 'Xem các ứng dụng khác của TaiOne ↗'
     }),
     th: makePack({
+      languageLabel: 'ภาษา', shellTheme: 'โทนสีพื้นหลังและแผงถนอมสายตา', shellWarm: 'ครีมอุ่น', shellParchment: 'กระดาษไขนุ่ม', shellMoss: 'หมอกป่า', shellStone: 'เทาหิน', shellPineDark: 'หมึกสน', shellWalnut: 'วอลนัตเข้ม', shellCustom: 'สีกำหนดเอง',
       appTitle: 'ฟรีเซลล์', autoLang: 'อัตโนมัติ', help: 'ช่วยเหลือ', share: 'แชร์', cancel: 'ยกเลิก',
       copy: 'คัดลอก', copyLink: 'คัดลอกลิงก์', undo: '↶ ย้อนกลับ', forward: '↷ ถัดไป',
       evalBtn: '◎ ประเมิน', evalHintBtn: 'คำใบ้', newRound: '↺ เริ่มใหม่', modeMenu: '☰ โหมด',

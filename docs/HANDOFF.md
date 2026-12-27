@@ -122,3 +122,8 @@ node tools/catalog.mjs --refresh
 - 本機無已發布舊版，因此 `history/index.json` 為 `[]`（符合 R009 首發規則）。
 - `locales.js` 中 15 個非中英文語系目前核心按鈕與更新說明皆已本地化，部分長段落操作說明沿用英文清晰備援（未來 `v002` 可逐語系深化潤飾）。
 - **下一步**：待 GitHub 建倉冷卻結束，由總控窗口依上方「一鍵補發布指令」建倉推送、開啟 Pages、驗證正式站並同步 `webApps` 與 Local 清單。
+
+## Wave 2 撲克規範收官對齊（`v004`｜2026-12-27）
+- **註記**：純單人接龍，依指示不加 P2P 連線大廳或多人側欄。
+- **對齊項目**：`R163` 綠絨桌校準護眼配色（6 色票＋自訂 `<input type="color">`＋深色 token 化＋`localStorage` 持久化）、`R095`（移除 `t()` 原始 key fallback）、`R100`（語系移入 `#helpDialog`）、`R105`/`R154`/`R168`（`#helpDialog` 置首），重建 `offline.html`。
+- **驗證結果**：`verify.mjs` 16/16、`test-differential`、`test-properties`、`test-record-share`、`test-e2e-edge`（含 R115 `setDownloadBehavior: deny`、R100/R163/R168 斷言）、`stability-lint` **0 error / 0 warn**、`stability-smoke` **8/8**（疊牌 `.ccard` 預期重疊 warn 57 筆）全數通過。
